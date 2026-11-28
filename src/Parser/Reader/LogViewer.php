@@ -52,7 +52,8 @@ class LogViewer
         int $offset = 0,
         ?string $host = null
     ): array {
-        if ($this->isGoParserEnabled($parserType)) {
+        $isGoParserEnabled = $this->isGoParserEnabled($parserType);
+        if ($isGoParserEnabled) {
             try {
                 return $this->goClient->getLogs(
                     filePath: $filePath,
@@ -172,7 +173,8 @@ class LogViewer
         ?string $host = null,
         ?string $timelineFormat = null
     ): LogViewerStats {
-        if ($this->isGoParserEnabled($parserType)) {
+        $isGoParserEnabled = $this->isGoParserEnabled($parserType);
+        if ($isGoParserEnabled) {
             try {
                 $stats = $this->goClient->getStats($filePath, $parserType, $filters, $timelineFormat, $host);
             } catch (RuntimeException $e) {
@@ -199,7 +201,8 @@ class LogViewer
 
     private function doGetCount(string $filePath, ?string $parserType, ?LogViewerFilters $filters = null, ?string $host = null): int
     {
-        if ($this->isGoParserEnabled($parserType)) {
+        $isGoParserEnabled = $this->isGoParserEnabled($parserType);
+        if ($isGoParserEnabled) {
             try {
                 return $this->goClient->getCount($filePath, $parserType, $filters, $host);
             } catch (RuntimeException $e) {
@@ -277,7 +280,8 @@ class LogViewer
         ?int $line = null,
         ?string $host = null
     ): array {
-        if ($this->isGoParserEnabled($parserType)) {
+        $isGoParserEnabled = $this->isGoParserEnabled($parserType);
+        if ($isGoParserEnabled) {
             try {
                 return $this->goClient->getFileContent($filePath, $page, $limit, $line, $host);
             } catch (RuntimeException $e) {

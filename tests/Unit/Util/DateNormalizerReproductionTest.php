@@ -16,8 +16,9 @@ final class DateNormalizerReproductionTest extends TestCase
         ];
 
         $result = DateNormalizer::fillTimelineGaps($timeline, 'day');
+        $keys = array_keys($result);
 
-        $this->assertCount(3, $result, 'Should have 3 days: 27, 28, 29. Result keys: ' . implode(', ', array_keys($result)));
+        $this->assertCount(3, $result, 'Should have 3 days: 27, 28, 29. Result keys: ' . implode(', ', $keys));
         $this->assertEquals(5, $result['2026-03-27 00:00:00']);
         $this->assertEquals(0, $result['2026-03-28 00:00:00']);
         $this->assertEquals(10, $result['2026-03-29 00:00:00']);

@@ -43,15 +43,17 @@ readonly class DeleteLogAction
                 status: Response::HTTP_BAD_REQUEST
             );
         }
+        $isWithinAllowedDirs = $this->sourceManager->isWithinAllowedDirs($source->path);
 
-        if (!$this->sourceManager->isWithinAllowedDirs($source->path)) {
+        if (!$isWithinAllowedDirs) {
             return new JsonResponse(
                 data: ['message' => 'outsideAllowedDirs'],
                 status: Response::HTTP_FORBIDDEN
             );
         }
+        $canDelete = FileActionHelper::canDelete($source->path, $this->configurationProvider->sourceAllowDelete);
 
-        if (!FileActionHelper::canDelete($source->path, $this->configurationProvider->sourceAllowDelete)) {
+        if (!$canDelete) {
             return new JsonResponse(
                 data: ['message' => 'deleteNotAllowed'],
                 status: Response::HTTP_FORBIDDEN

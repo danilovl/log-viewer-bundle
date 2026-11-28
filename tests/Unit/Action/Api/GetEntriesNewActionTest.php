@@ -150,7 +150,7 @@ class GetEntriesNewActionTest extends TestCase
         $this->assertEquals(200, $response->getStatusCode());
     }
 
-    public function testInvokeWithSessionIdWhenAnonymousToken(): void
+    public function testSessionIdForAnonymousToken(): void
     {
         /** @var Stub&TokenInterface $token */
         $token = $this->createStub(TokenInterface::class);
@@ -181,7 +181,7 @@ class GetEntriesNewActionTest extends TestCase
         $this->assertEquals(200, $response->getStatusCode());
     }
 
-    public function testInvokeWithSessionIdWhenEmptyUserIdentifier(): void
+    public function testSessionIdForEmptyUserIdentifier(): void
     {
         /** @var Stub&UserInterface $user */
         $user = $this->createStub(UserInterface::class);

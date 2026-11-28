@@ -100,7 +100,8 @@ class LogSourceManager
 
             foreach ($finder as $file) {
                 $path = $file->getPathname();
-                if ($this->isIgnored($path, $ignore)) {
+                $isPathIgnored = $this->isIgnored($path, $ignore);
+                if ($isPathIgnored) {
                     continue;
                 }
 
@@ -112,7 +113,8 @@ class LogSourceManager
 
         foreach ($remoteHosts as $hostConfig) {
             foreach ($hostConfig->files as $path) {
-                if ($this->isIgnored($path, $hostConfig->ignore)) {
+                $isPathIgnored = $this->isIgnored($path, $hostConfig->ignore);
+                if ($isPathIgnored) {
                     continue;
                 }
 
@@ -391,11 +393,13 @@ class LogSourceManager
     public function deleteFile(string $path): bool
     {
         $path = realpath($path);
-        if ($path === false || !FileActionHelper::canDelete($path, $this->configurationProvider->sourceAllowDelete)) {
+        $cannotDelete = $path === false || !FileActionHelper::canDelete($path, $this->configurationProvider->sourceAllowDelete);
+        if ($cannotDelete) {
             return false;
         }
+        $isWithinAllowedDirs = $this->isWithinAllowedDirs($path);
 
-        if (!$this->isWithinAllowedDirs($path)) {
+        if (!$isWithinAllowedDirs) {
             return false;
         }
 
@@ -408,11 +412,13 @@ class LogSourceManager
     public function clearFile(string $path): bool
     {
         $path = realpath($path);
-        if ($path === false || !FileActionHelper::canClear($path, $this->configurationProvider->sourceAllowDelete)) {
+        $cannotClear = $path === false || !FileActionHelper::canClear($path, $this->configurationProvider->sourceAllowDelete);
+        if ($cannotClear) {
             return false;
         }
+        $isWithinAllowedDirs = $this->isWithinAllowedDirs($path);
 
-        if (!$this->isWithinAllowedDirs($path)) {
+        if (!$isWithinAllowedDirs) {
             return false;
         }
 

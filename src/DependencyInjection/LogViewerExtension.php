@@ -90,9 +90,12 @@ final class LogViewerExtension extends Extension
         $compositeLogParserDefinition->setAutoconfigured(true);
 
         $cacheId = 'danilovl.log_viewer.cache';
-        if ($container->has(TagAwareCacheInterface::class) || $container->hasAlias(TagAwareCacheInterface::class)) {
+        $hasTagAwareCache = $container->has(TagAwareCacheInterface::class);
+        $hasTaggableCache = $container->has('cache.app.taggable');
+        $hasTagAwareCacheAlias = $container->hasAlias(TagAwareCacheInterface::class);
+        if ($hasTagAwareCache || $hasTagAwareCacheAlias) {
             $container->setAlias($cacheId, TagAwareCacheInterface::class);
-        } elseif ($container->has('cache.app.taggable')) {
+        } elseif ($hasTaggableCache) {
             $container->setAlias($cacheId, 'cache.app.taggable');
         } else {
             $container
@@ -140,12 +143,14 @@ final class LogViewerExtension extends Extension
         /** @var array{rules: array<int, array{name: string, levels: string[], contains: string[], channels: string[]}>, enabled: bool} $notifier */
         $notifier = $config['notifier'];
 
-        $notifierRules = array_map(static fn (array $rule): array => [
-            'name' => $rule['name'],
-            'levels' => $rule['levels'],
-            'contains' => $rule['contains'],
-            'channels' => $rule['channels'],
-        ], $notifier['rules']);
+        $notifierRules = array_map(static function (array $rule): array {
+            return [
+                'name' => $rule['name'],
+                'levels' => $rule['levels'],
+                'contains' => $rule['contains'],
+                'channels' => $rule['channels'],
+            ];
+        }, $notifier['rules']);
 
         /** @var string $cacheStatisticInterval */
         $cacheStatisticInterval = $cache['statistic_interval'];

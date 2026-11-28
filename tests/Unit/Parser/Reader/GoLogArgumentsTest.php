@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class GoLogArgumentsTest extends TestCase
 {
-    public function testPasswordIsPassedViaEnvironmentNotArguments(): void
+    public function testPasswordPassedViaEnvironment(): void
     {
         $remoteHost = new RemoteHost(
             name: 'remote',
@@ -36,7 +36,8 @@ final class GoLogArgumentsTest extends TestCase
 
         $userIndex = array_search('--user', $argumentList, true);
         $this->assertIsInt($userIndex);
-        $this->assertSame('admin', $argumentList[$userIndex + 1]);
+        $index = $userIndex + 1;
+        $this->assertSame('admin', $argumentList[$index]);
     }
 
     public function testNoPasswordMeansEmptyEnvironment(): void

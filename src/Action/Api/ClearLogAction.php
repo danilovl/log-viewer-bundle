@@ -43,15 +43,17 @@ readonly class ClearLogAction
                 status: Response::HTTP_BAD_REQUEST
             );
         }
+        $isWithinAllowedDirs = $this->sourceManager->isWithinAllowedDirs($source->path);
 
-        if (!$this->sourceManager->isWithinAllowedDirs($source->path)) {
+        if (!$isWithinAllowedDirs) {
             return new JsonResponse(
                 data: ['message' => 'outsideAllowedDirs'],
                 status: Response::HTTP_FORBIDDEN
             );
         }
+        $canClear = FileActionHelper::canClear($source->path, $this->configurationProvider->sourceAllowDelete);
 
-        if (!FileActionHelper::canClear($source->path, $this->configurationProvider->sourceAllowDelete)) {
+        if (!$canClear) {
             return new JsonResponse(
                 data: ['message' => 'clearNotAllowed'],
                 status: Response::HTTP_FORBIDDEN

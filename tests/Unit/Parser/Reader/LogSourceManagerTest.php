@@ -212,7 +212,7 @@ final class LogSourceManagerTest extends TestCase
         }
     }
 
-    public function testGetSourcesUsesCacheForParserDetection(): void
+    public function testSourcesCacheParserDetection(): void
     {
         $cache = $this->createMock(TagAwareCacheInterface::class);
 
@@ -324,7 +324,7 @@ final class LogSourceManagerTest extends TestCase
         }
     }
 
-    public function testIsWithinAllowedDirsRejectsSiblingDirWithSamePrefix(): void
+    public function testAllowedDirsRejectPrefixSibling(): void
     {
         $baseDir = sys_get_temp_dir() . '/log_prefix_test_' . uniqid();
         $allowedDir = $baseDir . '/nginx';
@@ -357,7 +357,7 @@ final class LogSourceManagerTest extends TestCase
         }
     }
 
-    public function testIsWithinAllowedDirsWithTrailingSlashInConfig(): void
+    public function testAllowedDirsWithTrailingSlash(): void
     {
         $baseDir = sys_get_temp_dir() . '/log_slash_test_' . uniqid();
         mkdir($baseDir);
@@ -375,7 +375,7 @@ final class LogSourceManagerTest extends TestCase
         }
     }
 
-    public function testIsWithinAllowedDirsMatchesExactSourceFile(): void
+    public function testAllowedDirsMatchSourceFile(): void
     {
         $logPath = $this->getLogPath('monolog.log');
         $configProvider = $this->createConfigurationProvider(sourceFiles: [$logPath]);
@@ -387,7 +387,7 @@ final class LogSourceManagerTest extends TestCase
         $this->assertFalse($manager->isWithinAllowedDirs($logDir));
     }
 
-    public function testGetFolderStructureDoesNotIncludeSiblingDirWithSamePrefix(): void
+    public function testFolderTreeSkipsPrefixSibling(): void
     {
         $baseDir = sys_get_temp_dir() . '/log_tree_test_' . uniqid();
         $allowedDir = $baseDir . '/nginx';
@@ -410,7 +410,8 @@ final class LogSourceManagerTest extends TestCase
             $filesByRoot = [];
             foreach ($structure as $node) {
                 $nodeFiles = $node->getAllFiles();
-                $filesByRoot[$node->name] = array_map(static fn ($source): string => $source->path, $nodeFiles);
+                $name = $node->name;
+                $filesByRoot[$name] = array_map(static fn ($source): string => $source->path, $nodeFiles);
             }
 
             $this->assertSame([$allowedFile], $filesByRoot['nginx']);

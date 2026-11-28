@@ -13,9 +13,7 @@ use Symfony\Component\Routing\Attribute\Route;
 #[Route('/danilovl/log-viewer', name: 'danilovl_log_viewer_')]
 class DashboardController extends AbstractController
 {
-    public function __construct(
-        private readonly ConfigurationProvider $configurationProvider
-    ) {}
+    public function __construct(private readonly ConfigurationProvider $configurationProvider) {}
 
     #[Route(
         path: '/{vueRouting}',

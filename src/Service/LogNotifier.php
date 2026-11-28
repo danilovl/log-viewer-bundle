@@ -36,7 +36,8 @@ final readonly class LogNotifier
 
         foreach ($entries as $entry) {
             foreach ($rules as $rule) {
-                if ($this->matchRule($rule, $entry)) {
+                $matchRule = $this->matchRule($rule, $entry);
+                if ($matchRule) {
                     $this->sendNotification($sourceName, $entry, $rule);
                 }
             }
@@ -45,7 +46,8 @@ final readonly class LogNotifier
 
     private function matchRule(NotifierRule $rule, LogEntry $entry): bool
     {
-        if (!empty($rule->levels) && !in_array(mb_strtolower($entry->level), array_map('mb_strtolower', $rule->levels), true)) {
+        $levels = array_map('mb_strtolower', $rule->levels);
+        if (!empty($rule->levels) && !in_array(mb_strtolower($entry->level), $levels, true)) {
             return false;
         }
 

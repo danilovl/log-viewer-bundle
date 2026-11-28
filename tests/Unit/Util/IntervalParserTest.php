@@ -5,6 +5,7 @@ namespace Danilovl\LogViewerBundle\Tests\Unit\Util;
 use Danilovl\LogViewerBundle\Util\IntervalParser;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use Generator;
 
 final class IntervalParserTest extends TestCase
 {
@@ -15,28 +16,26 @@ final class IntervalParserTest extends TestCase
     }
 
     /**
-     * @return array<int, array{0: string, 1: int}>
+     * @return Generator<int, array{0: string, 1: int}>
      */
-    public static function provideParseCases(): array
+    public static function provideParseCases(): Generator
     {
-        return [
-            ['10 ms', 1],
-            ['500 ms', 1],
-            ['1000 ms', 1],
-            ['1500 ms', 1],
-            ['2000 ms', 2],
-            ['5s', 5],
-            ['5 s', 5],
-            ['1m', 60],
-            ['1 m', 60],
-            ['1h', 3_600],
-            ['1 h', 3_600],
-            ['1d', 86_400],
-            ['1 d', 86_400],
-            ['5 seconds', 5],
-            ['1 minute', 60],
-            ['invalid', 5],
-            ['-1 minute', 5],
-        ];
+        yield ['10 ms', 1];
+        yield ['500 ms', 1];
+        yield ['1000 ms', 1];
+        yield ['1500 ms', 1];
+        yield ['2000 ms', 2];
+        yield ['5s', 5];
+        yield ['5 s', 5];
+        yield ['1m', 60];
+        yield ['1 m', 60];
+        yield ['1h', 3_600];
+        yield ['1 h', 3_600];
+        yield ['1d', 86_400];
+        yield ['1 d', 86_400];
+        yield ['5 seconds', 5];
+        yield ['1 minute', 60];
+        yield ['invalid', 5];
+        yield ['-1 minute', 5];
     }
 }

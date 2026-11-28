@@ -55,18 +55,6 @@ final class LogNotifierTest extends KernelTest
         $this->logNotifier = $logNotifierService;
     }
 
-    private function createLogEntry(string $level = 'error', string $message = 'Something went wrong'): LogEntry
-    {
-        return new LogEntry(
-            timestamp: '2023-01-01 12:00:00',
-            level: $level,
-            channel: 'app',
-            message: $message,
-            file: 'test.log',
-            normalizedTimestamp: '2023-01-01 12:00:00'
-        );
-    }
-
     public function testNotifyMatchesRule(): void
     {
         $this->notifier
@@ -117,11 +105,12 @@ final class LogNotifierTest extends KernelTest
 
         /** @var ConfigurationProvider $configurationProvider */
         $configurationProvider = $this->container->get(ConfigurationProvider::class);
-
-        $this->container->set(LogNotifier::class, new LogNotifier(
+        $logNotifier = new LogNotifier(
             configurationProvider: $configurationProvider,
             notifier: $this->notifier
-        ));
+        );
+
+        $this->container->set(LogNotifier::class, $logNotifier);
 
         /** @var LogNotifier $logNotifierService */
         $logNotifierService = $this->container->get(LogNotifier::class);
@@ -141,6 +130,18 @@ final class LogNotifierTest extends KernelTest
         $entry = $this->createLogEntry('debug', 'This is a CRITICAL_ERROR message');
 
         $this->logNotifier->notify('test_source', [$entry]);
+    }
+
+    private function createLogEntry(string $level = 'error', string $message = 'Something went wrong'): LogEntry
+    {
+        return new LogEntry(
+            timestamp: '2023-01-01 12:00:00',
+            level: $level,
+            channel: 'app',
+            message: $message,
+            file: 'test.log',
+            normalizedTimestamp: '2023-01-01 12:00:00'
+        );
     }
 
     private function validateNotification(string $expectedSubject, string $expectedContent): callable

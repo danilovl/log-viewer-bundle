@@ -44,15 +44,17 @@ readonly class DownloadLogAction
                 status: Response::HTTP_BAD_REQUEST
             );
         }
+        $isWithinAllowedDirs = $this->sourceManager->isWithinAllowedDirs($source->path);
 
-        if (!$this->sourceManager->isWithinAllowedDirs($source->path)) {
+        if (!$isWithinAllowedDirs) {
             return new JsonResponse(
                 data: ['message' => 'outsideAllowedDirs'],
                 status: Response::HTTP_FORBIDDEN
             );
         }
+        $canDownload = FileActionHelper::canDownload($source->path, $this->configurationProvider->sourceAllowDownload);
 
-        if (!FileActionHelper::canDownload($source->path, $this->configurationProvider->sourceAllowDownload)) {
+        if (!$canDownload) {
             return new JsonResponse(
                 data: ['message' => 'downloadNotAllowed'],
                 status: Response::HTTP_FORBIDDEN
@@ -89,7 +91,8 @@ readonly class DownloadLogAction
         });
 
         $response->headers->set('Content-Type', 'application/octet-stream');
-        $response->headers->set('Content-Disposition', sprintf('attachment; filename="%s"', $fileName));
+        $contentDisposition = sprintf('attachment; filename="%s"', $fileName);
+        $response->headers->set('Content-Disposition', $contentDisposition);
         $response->headers->set('Content-Transfer-Encoding', 'binary');
 
         if ($fileSize !== false) {

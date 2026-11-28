@@ -62,8 +62,9 @@ final class LogWatcherCommand
                 if (!$source->isValid) {
                     continue;
                 }
+                $id = $source->id;
 
-                $lastPosition = $lastPositions[$source->id] ?? 0;
+                $lastPosition = $lastPositions[$id] ?? 0;
 
                 try {
                     $result = $this->logViewer->getNewEntries(
@@ -73,8 +74,9 @@ final class LogWatcherCommand
                         host: $source->host,
                         limit: $limit
                     );
+                    $id = $source->id;
 
-                    $newPositions[$source->id] = $result['position'];
+                    $newPositions[$id] = $result['position'];
                     $newEntries = $result['entries'];
 
                     if (!empty($newEntries)) {

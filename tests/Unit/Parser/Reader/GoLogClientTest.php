@@ -66,7 +66,7 @@ final class GoLogClientTest extends TestCase
         }
     }
 
-    public function testGetStatsUsesStatFilterModeWithFilters(): void
+    public function testStatsUseStatFilterMode(): void
     {
         $binaryPath = $this->createFakeStatsBinary('stat_filter');
 

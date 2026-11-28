@@ -6,6 +6,7 @@ use Danilovl\LogViewerBundle\Tests\LogPathTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Process\Process;
+use Generator;
 
 final class GoParserTest extends TestCase
 {
@@ -39,10 +40,11 @@ final class GoParserTest extends TestCase
         $process->run();
 
         $isSuccessful = $process->isSuccessful();
+        $message = sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput());
 
         $this->assertTrue(
             $isSuccessful,
-            sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput())
+            $message
         );
 
         $output = $process->getOutput();
@@ -74,10 +76,11 @@ final class GoParserTest extends TestCase
         $process->run();
 
         $isSuccessful = $process->isSuccessful();
+        $message = sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput());
 
         $this->assertTrue(
             $isSuccessful,
-            sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput())
+            $message
         );
 
         $output = $process->getOutput();
@@ -105,10 +108,11 @@ final class GoParserTest extends TestCase
 
         $process = new Process($cmd);
         $process->run();
+        $message = sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput());
 
         $this->assertTrue(
             $process->isSuccessful(),
-            sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput())
+            $message
         );
 
         $output = mb_trim($process->getOutput());
@@ -137,10 +141,11 @@ final class GoParserTest extends TestCase
 
         $process = new Process($cmd);
         $process->run();
+        $message = sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput());
 
         $this->assertTrue(
             $process->isSuccessful(),
-            sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput())
+            $message
         );
 
         $output = $process->getOutput();
@@ -172,10 +177,11 @@ final class GoParserTest extends TestCase
 
         $process = new Process($cmd);
         $process->run();
+        $message = sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput());
 
         $this->assertTrue(
             $process->isSuccessful(),
-            sprintf('Failed for %s (%s). Error: %s', $logFile, $parserType, $process->getErrorOutput())
+            $message
         );
 
         $output = $process->getOutput();
@@ -183,14 +189,15 @@ final class GoParserTest extends TestCase
 
         $decoded = json_decode(mb_trim($output), true);
         $this->assertIsArray($decoded);
+        $message = sprintf('Total count mismatch for %s (%s)', $logFile, $parserType);
 
-        $this->assertSame($expectedCount, $decoded['total'], sprintf('Total count mismatch for %s (%s)', $logFile, $parserType));
+        $this->assertSame($expectedCount, $decoded['total'], $message);
     }
 
     /**
-     * @return iterable<int, array{0: string, 1: string, 2: string, 3: string, 4: int}>
+     * @return Generator<int, array{0: string, 1: string, 2: string, 3: string, 4: int}>
      */
-    public static function provideParserDateFilterCases(): iterable
+    public static function provideParserDateFilterCases(): Generator
     {
         yield ['monolog.log', 'monolog', '2026-03-29 09:44:14', '2026-03-29 09:44:15', 2];
         yield ['monolog.log', 'monolog', '2026-03-29 09:44:15', '2026-03-29 09:44:16', 2];
@@ -246,9 +253,9 @@ final class GoParserTest extends TestCase
     }
 
     /**
-     * @return iterable<int, array{0: string, 1: string, 2: string, 3: string, 4: string}>
+     * @return Generator<int, array{0: string, 1: string, 2: string, 3: string, 4: string}>
      */
-    public static function provideParserResponseCases(): iterable
+    public static function provideParserResponseCases(): Generator
     {
         yield ['monolog.log', 'monolog', '2026-03-29T09:44:16.945778+00:00', 'CRITICAL', 'request'];
         yield ['nginx_access.log', 'nginx_access', '29/Mar/2026:10:01:00 +0000', 'WARNING', 'access'];
@@ -267,9 +274,9 @@ final class GoParserTest extends TestCase
     }
 
     /**
-     * @return iterable<int, array{0: string, 1: string, 2: int}>
+     * @return Generator<int, array{0: string, 1: string, 2: int}>
      */
-    public static function provideParserStatsResponseCases(): iterable
+    public static function provideParserStatsResponseCases(): Generator
     {
         yield ['monolog.log', 'monolog', 3];
         yield ['nginx_access.log', 'nginx_access', 2];

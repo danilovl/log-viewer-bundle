@@ -72,7 +72,8 @@ readonly class GoLogClient
 
         $output = $process->getOutput();
         $lines = explode("\n", $output);
-        $filteredLines = array_values(array_filter($lines));
+        $filtered = array_filter($lines);
+        $filteredLines = array_values($filtered);
 
         return array_map($this->mapLogEntry(...), $filteredLines);
     }

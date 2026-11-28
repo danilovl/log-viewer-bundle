@@ -16,10 +16,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 )]
 class CacheClearCommand extends Command
 {
-    public function __construct(
-        #[Autowire(service: 'danilovl.log_viewer.cache')]
-        private readonly TagAwareCacheInterface $cache
-    ) {
+    public function __construct(#[Autowire(service: 'danilovl.log_viewer.cache')] private readonly TagAwareCacheInterface $cache) {
         parent::__construct();
     }
 

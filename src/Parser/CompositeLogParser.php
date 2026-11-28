@@ -103,7 +103,8 @@ class CompositeLogParser
     {
         foreach ($this->parsers as $parser) {
             $parserName = $parser->getName();
-            if ($parser->getGoParserName($parserName) === $goName) {
+            $goParserName = $parser->getGoParserName($parserName);
+            if ($goParserName === $goName) {
                 return $parserName;
             }
         }

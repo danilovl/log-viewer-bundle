@@ -29,22 +29,25 @@ readonly class GetFileContentAction
                 status: Response::HTTP_NOT_FOUND
             );
         }
+        $isGoParserUnavailable = $source->host !== null && !$this->logViewer->isGoParserEnabled($source->parserType);
 
-        if ($source->host !== null && !$this->logViewer->isGoParserEnabled($source->parserType)) {
+        if ($isGoParserUnavailable) {
             return new JsonResponse(
                 data: ['message' => 'remoteReadNotSupported'],
                 status: Response::HTTP_BAD_REQUEST
             );
         }
+        $isWithinAllowedDirs = $this->sourceManager->isWithinAllowedDirs($source->path);
 
-        if (!$this->sourceManager->isWithinAllowedDirs($source->path)) {
+        if (!$isWithinAllowedDirs) {
             return new JsonResponse(
                 data: ['message' => 'outsideAllowedDirs'],
                 status: Response::HTTP_FORBIDDEN
             );
         }
+        $isUnreadable = $source->host === null && !FileActionHelper::canRead($source->path);
 
-        if ($source->host === null && !FileActionHelper::canRead($source->path)) {
+        if ($isUnreadable) {
             return new JsonResponse(
                 data: ['message' => 'readNotAllowed'],
                 status: Response::HTTP_FORBIDDEN

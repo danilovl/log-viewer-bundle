@@ -51,7 +51,8 @@ readonly class GetEntriesNewAction
                 if (!$source->isValid || $source->isEmpty) {
                     continue;
                 }
-                $lastPositions[$source->id] = (int) $source->size;
+                $id = $source->id;
+                $lastPositions[$id] = (int) $source->size;
             }
             $this->logViewer->saveWatcherPositions($lastPositions, $userIdentifier);
 
@@ -85,10 +86,12 @@ readonly class GetEntriesNewAction
                 search: null,
                 levels: $currentLevels
             );
+            $id = $source->id;
 
-            $lastPosition = $lastPositions[$source->id] ?? 0;
+            $lastPosition = $lastPositions[$id] ?? 0;
             if ($lastPosition === 0) {
-                $positions[$source->id] = (int) $source->size;
+                $id = $source->id;
+                $positions[$id] = (int) $source->size;
 
                 continue;
             }
@@ -101,8 +104,9 @@ readonly class GetEntriesNewAction
                     filters: $logViewerFilters,
                     host: $source->host
                 );
+                $id = $source->id;
 
-                $positions[$source->id] = $result['position'];
+                $positions[$id] = $result['position'];
 
                 foreach ($result['entries'] as $entry) {
                     $allEntries[] = $entry->withSourceId($source->id);

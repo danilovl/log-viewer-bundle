@@ -11,7 +11,7 @@ use RuntimeException;
 
 final class RemoteLogReaderTest extends TestCase
 {
-    public function testHttpOpenFailureDoesNotLeakCredentials(): void
+    public function testHttpOpenFailureHidesCredentials(): void
     {
         $remoteHost = new RemoteHost(
             name: 'remote-http',

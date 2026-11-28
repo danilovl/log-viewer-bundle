@@ -75,20 +75,23 @@ class LogFileReader
                 if ($count >= $limit) {
                     break;
                 }
+                $isSearchMiss = $search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search);
 
-                if ($search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search)) {
+                if ($isSearchMiss) {
                     continue;
                 }
 
                 $entry = $this->parser->parse($line, $filePath, $parserType);
                 $entry = $entry->withLineNumber($lineNumber);
+                $isFilteredOut = $filters !== null && !$this->applyFilters($entry, $filters, $normalizedCursor, $sortDir, $searchRegexPattern);
 
-                if ($filters !== null && !$this->applyFilters($entry, $filters, $normalizedCursor, $sortDir, $searchRegexPattern)) {
+                if ($isFilteredOut) {
                     continue;
                 }
+                $isOutsideCursor = $filters === null && $normalizedCursor !== null && !$this->matchCursor($entry, $normalizedCursor, $sortDir);
 
                 // The cursor must work without other filters too.
-                if ($filters === null && $normalizedCursor !== null && !$this->matchCursor($entry, $normalizedCursor, $sortDir)) {
+                if ($isOutsideCursor) {
                     continue;
                 }
 
@@ -147,7 +150,8 @@ class LogFileReader
 
         try {
             while (($line = fgets($handle)) !== false) {
-                if ($search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search)) {
+                $isSearchMiss = $search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search);
+                if ($isSearchMiss) {
                     continue;
                 }
 
@@ -157,7 +161,8 @@ class LogFileReader
                 }
 
                 $entry = $this->parser->parse($trimmedLine, $filePath, $parserType);
-                if ($hasFilters && !$this->applyFilters($entry, $filters, null, 'desc', $searchRegexPattern)) {
+                $isFilteredOut = $hasFilters && !$this->applyFilters($entry, $filters, null, 'desc', $searchRegexPattern);
+                if ($isFilteredOut) {
                     continue;
                 }
 
@@ -191,7 +196,8 @@ class LogFileReader
                     $total = $file->key();
 
                     $file->fseek(-1, SEEK_END);
-                    if ($file->fread(1) !== "\n") {
+                    $fread = $file->fread(1);
+                    if ($fread !== "\n") {
                         $total++;
                     }
 
@@ -234,7 +240,8 @@ class LogFileReader
 
         try {
             while (($line = fgets($handle)) !== false) {
-                if ($search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search)) {
+                $isSearchMiss = $search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search);
+                if ($isSearchMiss) {
                     continue;
                 }
 
@@ -244,7 +251,8 @@ class LogFileReader
                 }
 
                 $entry = $this->parser->parse($trimmedLine, $filePath, $parserType);
-                if (!$this->applyFilters($entry, $filters, null, 'desc', $searchRegexPattern)) {
+                $applyFilters = $this->applyFilters($entry, $filters, null, 'desc', $searchRegexPattern);
+                if (!$applyFilters) {
                     continue;
                 }
 
@@ -322,16 +330,18 @@ class LogFileReader
 
                     continue;
                 }
+                $isSearchMiss = $search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search);
 
-                if ($search !== null && !$searchRegex && !$this->containsIgnoreCase($line, $search)) {
+                if ($isSearchMiss) {
                     $newPosition = ftell($handle) ?: $newPosition;
 
                     continue;
                 }
 
                 $entry = $this->parser->parse($trimmedLine, $filePath, $parserType);
+                $isFilteredOut = $hasFilters && !$this->applyFilters($entry, $filters, null, 'asc', $searchRegexPattern);
 
-                if ($hasFilters && !$this->applyFilters($entry, $filters, null, 'asc', $searchRegexPattern)) {
+                if ($isFilteredOut) {
                     $newPosition = ftell($handle) ?: $newPosition;
 
                     continue;
@@ -372,8 +382,9 @@ class LogFileReader
     private function applyFilters(LogEntry $entry, LogViewerFilters $filters, ?string $normalizedCursor, string $sortDir, ?string $searchRegexPattern = null): bool
     {
         $entryTimestamp = $this->entryTimestamp($entry);
+        $isOutsideCursor = $normalizedCursor !== null && !$this->matchCursor($entry, $normalizedCursor, $sortDir);
 
-        if ($normalizedCursor !== null && !$this->matchCursor($entry, $normalizedCursor, $sortDir)) {
+        if ($isOutsideCursor) {
             return false;
         }
 
@@ -745,7 +756,8 @@ class LogFileReader
 
             $lines = explode("\n", $chunk);
             $count = count($lines);
-            $lines[$count - 1] .= $leftover;
+            $index = $count - 1;
+            $lines[$index] .= $leftover;
             $leftover = $lines[0];
 
             for ($i = $count - 1; $i >= 1; $i--) {

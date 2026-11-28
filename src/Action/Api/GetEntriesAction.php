@@ -85,7 +85,8 @@ readonly class GetEntriesAction
         $nextCursor = null;
         $count = count($event->entries);
         if ($count > 0) {
-            $lastEntry = $event->entries[$count - 1];
+            $index = $count - 1;
+            $lastEntry = $event->entries[$index];
             $nextCursor = $lastEntry->timestamp;
         }
 

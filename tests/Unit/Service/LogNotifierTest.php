@@ -19,58 +19,6 @@ use Symfony\Component\Notifier\Recipient\{
 
 final class LogNotifierTest extends TestCase
 {
-    /**
-     * @param array<int, array{name: string, levels: string[], contains: string[], channels: string[]}> $rules
-     */
-    private function createConfigurationProvider(bool $enabled, array $rules = []): ConfigurationProvider
-    {
-        return new ConfigurationProvider(
-            sourceDirs: [],
-            sourceFiles: [],
-            sourceIgnore: [],
-            sourceMaxFileSize: null,
-            sourceAllowDelete: false,
-            sourceAllowDownload: false,
-            parserDefault: null,
-            parserOverrides: [],
-            parserGoEnabled: false,
-            parserGoBinaryPath: '',
-            cacheParserDetectEnabled: false,
-            cacheStatisticEnabled: false,
-            cacheStatisticInterval: 0,
-            dashboardPageStatisticEnabled: false,
-            dashboardPageAutoRefreshEnabled: false,
-            dashboardPageAutoRefreshInterval: 0,
-            dashboardPageAutoRefreshShowCountdown: false,
-            liveLogPageEnabled: false,
-            liveLogPageInterval: 0,
-            logPageStatisticEnabled: false,
-            logPageAutoRefreshEnabled: false,
-            logPageAutoRefreshInterval: 0,
-            logPageAutoRefreshShowCountdown: false,
-            logPageLimit: 50,
-            aiButtonLevels: [],
-            aiChats: [],
-            apiPrefix: '',
-            encoreBuildName: null,
-            sourceRemoteHosts: [],
-            notifierEnabled: $enabled,
-            notifierRules: $rules
-        );
-    }
-
-    private function createLogEntry(string $level, string $message): LogEntry
-    {
-        return new LogEntry(
-            timestamp: '2023-01-01 12:00:00',
-            level: $level,
-            channel: 'app',
-            message: $message,
-            file: 'app.log',
-            normalizedTimestamp: '2023-01-01 12:00:00'
-        );
-    }
-
     public function testNotifyDisabled(): void
     {
         $config = $this->createConfigurationProvider(false);
@@ -128,5 +76,57 @@ final class LogNotifierTest extends TestCase
         $logNotifier = new LogNotifier($config, $notifier);
         $entry = $this->createLogEntry('error', 'regular message');
         $logNotifier->notify('test', [$entry]);
+    }
+
+    /**
+     * @param array<int, array{name: string, levels: string[], contains: string[], channels: string[]}> $rules
+     */
+    private function createConfigurationProvider(bool $enabled, array $rules = []): ConfigurationProvider
+    {
+        return new ConfigurationProvider(
+            sourceDirs: [],
+            sourceFiles: [],
+            sourceIgnore: [],
+            sourceMaxFileSize: null,
+            sourceAllowDelete: false,
+            sourceAllowDownload: false,
+            parserDefault: null,
+            parserOverrides: [],
+            parserGoEnabled: false,
+            parserGoBinaryPath: '',
+            cacheParserDetectEnabled: false,
+            cacheStatisticEnabled: false,
+            cacheStatisticInterval: 0,
+            dashboardPageStatisticEnabled: false,
+            dashboardPageAutoRefreshEnabled: false,
+            dashboardPageAutoRefreshInterval: 0,
+            dashboardPageAutoRefreshShowCountdown: false,
+            liveLogPageEnabled: false,
+            liveLogPageInterval: 0,
+            logPageStatisticEnabled: false,
+            logPageAutoRefreshEnabled: false,
+            logPageAutoRefreshInterval: 0,
+            logPageAutoRefreshShowCountdown: false,
+            logPageLimit: 50,
+            aiButtonLevels: [],
+            aiChats: [],
+            apiPrefix: '',
+            encoreBuildName: null,
+            sourceRemoteHosts: [],
+            notifierEnabled: $enabled,
+            notifierRules: $rules
+        );
+    }
+
+    private function createLogEntry(string $level, string $message): LogEntry
+    {
+        return new LogEntry(
+            timestamp: '2023-01-01 12:00:00',
+            level: $level,
+            channel: 'app',
+            message: $message,
+            file: 'app.log',
+            normalizedTimestamp: '2023-01-01 12:00:00'
+        );
     }
 }

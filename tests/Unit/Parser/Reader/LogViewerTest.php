@@ -319,10 +319,11 @@ final class LogViewerTest extends TestCase
             cache: $this->cache,
             compositeLogParser: $this->compositeLogParser
         );
+        $logViewerStats = new LogViewerStats(100, '2026-01-01', '2026-01-01');
 
         $this->cache->expects($this->once())
             ->method('get')
-            ->willReturn(new LogViewerStats(100, '2026-01-01', '2026-01-01'));
+            ->willReturn($logViewerStats);
 
         $stats = $viewer->getStats('/path/to/log', 'monolog');
         $this->assertSame(100, $stats->size);
@@ -352,6 +353,26 @@ final class LogViewerTest extends TestCase
 
         $stats = $viewer->getStats('/path/to/log', 'monolog', LogViewerFilters::fromQueryParams(null, null, 'search'));
         $this->assertSame($expectedStats, $stats);
+    }
+
+    public function testSaveAndLoadWatcherPositions(): void
+    {
+        $positions = ['source1' => 100, 'source2' => 200];
+        $userIdentifier = 'user123';
+        $cacheKey = 'danilovl.log_viewer.watcher_positions.' . sha1($userIdentifier);
+
+        $this->cache
+            ->expects($this->exactly(2))
+            ->method('get')
+            ->with($cacheKey)
+            ->willReturnCallback(static function (string $key, ?callable $callback = null) use ($positions) {
+                return $positions;
+            });
+
+        $this->viewer->saveWatcherPositions($positions, $userIdentifier);
+        $loadedPositions = $this->viewer->loadWatcherPositions($userIdentifier);
+
+        $this->assertSame($positions, $loadedPositions);
     }
 
     public static function getEntriesDataProvider(): Generator
@@ -519,25 +540,5 @@ final class LogViewerTest extends TestCase
             notifierEnabled: false,
             notifierRules: []
         );
-    }
-
-    public function testSaveAndLoadWatcherPositions(): void
-    {
-        $positions = ['source1' => 100, 'source2' => 200];
-        $userIdentifier = 'user123';
-        $cacheKey = 'danilovl.log_viewer.watcher_positions.' . sha1($userIdentifier);
-
-        $this->cache
-            ->expects($this->exactly(2))
-            ->method('get')
-            ->with($cacheKey)
-            ->willReturnCallback(static function (string $key, ?callable $callback = null) use ($positions) {
-                return $positions;
-            });
-
-        $this->viewer->saveWatcherPositions($positions, $userIdentifier);
-        $loadedPositions = $this->viewer->loadWatcherPositions($userIdentifier);
-
-        $this->assertSame($positions, $loadedPositions);
     }
 }

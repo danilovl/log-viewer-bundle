@@ -30,7 +30,7 @@ class LogViewerExtensionTest extends TestCase
         $this->container = new ContainerBuilder;
     }
 
-    public function testRemoteLogReaderIsRemovedWhenNoRemoteHosts(): void
+    public function testRemoteReaderRemovedWithoutHosts(): void
     {
         $configs = [
             'danilovl_log_viewer' => [
@@ -46,7 +46,7 @@ class LogViewerExtensionTest extends TestCase
         $this->assertFalse($hasDefinition);
     }
 
-    public function testRemoteLogReaderIsPresentWhenRemoteHostsConfigured(): void
+    public function testRemoteReaderPresentWithHosts(): void
     {
         $configs = [
             'danilovl_log_viewer' => [
@@ -68,7 +68,7 @@ class LogViewerExtensionTest extends TestCase
         $this->assertTrue($hasDefinition);
     }
 
-    public function testLoadWithRemoteHostsFailsIfSsh2Missing(): void
+    public function testRemoteHostsFailWithoutSsh2(): void
     {
         if (extension_loaded('ssh2')) {
             $this->markTestSkipped('The ssh2 extension is loaded, cannot test the failure.');
@@ -94,7 +94,7 @@ class LogViewerExtensionTest extends TestCase
         $this->extension->load($configs, $this->container);
     }
 
-    public function testLoadWithRemoteHostsPassesIfSsh2IsMissingButTypeIsHttp(): void
+    public function testHttpRemoteHostsWorkWithoutSsh2(): void
     {
         if (extension_loaded('ssh2')) {
             $this->markTestSkipped('The ssh2 extension is loaded, cannot test the failure.');
