@@ -1,0 +1,687 @@
+/* Sidebar: logo, main menu, file tree and the per-file action menu. */
+
+.sidebar {
+  width: var(--sidebar-width);
+  background-color: var(--sidebar-bg);
+  color: var(--sidebar-text);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1100;
+  border-right: 1px solid var(--border);
+}
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  height: 60px;
+  padding: 0 1.25rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.sidebar-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.nav-item {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  height: 36px;
+  padding: 0 0.75rem;
+  border-radius: var(--radius);
+  color: var(--text-main);
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.nav-item .nav-icon {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  transition: color 0.15s;
+}
+
+.nav-item:hover .nav-icon {
+  color: var(--text-main);
+}
+
+.nav-item.active {
+  background: var(--sidebar-active);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.nav-item.active .nav-icon {
+  color: var(--primary);
+}
+
+.nav-item.active::before {
+  content: '';
+  position: absolute;
+  left: -0.75rem;
+  top: 8px;
+  bottom: 8px;
+  width: 3px;
+  border-radius: 0 2px 2px 0;
+  background: var(--primary);
+}
+
+.nav-count {
+  margin-left: auto;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9px;
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.nav-item.active .nav-count {
+  background: var(--card-bg);
+  border-color: color-mix(in srgb, var(--primary) 30%, var(--border));
+  color: var(--primary);
+}
+
+.nav-live-dot {
+  margin-left: auto;
+  margin-right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-light);
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-weight: 700;
+  font-size: 1.125rem;
+  color: var(--primary);
+  letter-spacing: -0.025em;
+}
+
+.sidebar-content {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 1rem 0;
+}
+
+.sidebar-label {
+  padding: 0 1.5rem 0.75rem;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-muted);
+}
+
+.source-nav ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.sidebar-resize-handle {
+  position: absolute;
+  top: 0;
+  right: -3px;
+  width: 6px;
+  height: 100%;
+  cursor: col-resize;
+  z-index: 1001;
+  transition: background 0.2s;
+}
+
+.sidebar-resize-handle:hover,
+.sidebar-resize-handle:active {
+  background: var(--primary);
+  opacity: 0.4;
+}
+
+.nav-icon,
+.breadcrumb-icon,
+.tree-icon {
+  flex-shrink: 0;
+}
+
+.logo span,
+.nav-text,
+.breadcrumb-text,
+.sidebar-label,
+.tree-folder span,
+.tree-file span {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.tree-item:not(.root) {
+  border-left: 1px solid var(--border);
+}
+
+.tree-item.root {
+  margin-left: 0;
+}
+
+.tree-folder,
+.tree-file {
+  font-size: 0.875rem;
+  margin: 2px 0;
+}
+
+.tree-icon {
+  flex-shrink: 0;
+  opacity: 1;
+}
+
+.tree-file.active {
+  color: var(--primary);
+  font-weight: 600;
+  background: var(--sidebar-active);
+}
+
+.tree-file.active .tree-icon {
+  color: var(--primary);
+  opacity: 1;
+}
+
+.tree-file.invalid,
+.tree-file.too-large {
+  cursor: not-allowed;
+  opacity: 1;
+}
+
+.tree-file.invalid {
+  color: var(--danger) !important;
+}
+
+.tree-file.too-large {
+  color: var(--warning) !important;
+}
+
+.tree-file.invalid .tree-icon {
+  color: var(--danger);
+  opacity: 1;
+}
+
+.tree-file.too-large .tree-icon {
+  color: var(--warning);
+  opacity: 1;
+}
+
+.tree-file.invalid span {
+  color: var(--danger);
+}
+
+.tree-file.too-large span {
+  color: var(--warning);
+}
+
+.tree-file.empty {
+  cursor: not-allowed;
+}
+
+.tree-file.empty .tree-icon {
+  color: var(--level-warning-text);
+}
+
+.tree-file.empty span {
+  color: var(--level-warning-text);
+  font-style: italic;
+}
+
+.tree-file.invalid:hover,
+.tree-file.too-large:hover {
+  background: transparent !important;
+}
+
+.tree-file.empty:hover {
+  background: transparent !important;
+}
+
+.tree-file-settings {
+  position: relative;
+  margin-left: auto;
+  margin-right: 8px;
+  flex-shrink: 0;
+  opacity: 1;
+  transition:
+    opacity 0.2s,
+    background 0.2s;
+  padding: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: var(--text-muted);
+  cursor: pointer;
+  z-index: 5;
+}
+
+.tree-file:hover .tree-file-settings,
+.tree-file-settings.active {
+  opacity: 1;
+  z-index: 10;
+}
+
+.tree-file-settings:hover {
+  background: var(--bg-main);
+  color: var(--text-main);
+}
+
+.settings-dropdown {
+  display: none;
+  position: absolute;
+  right: 0;
+  top: 100%;
+  background: var(--sidebar-bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  box-shadow: var(--shadow-md);
+  z-index: 1100;
+  opacity: 1;
+  min-width: 44px;
+  padding: 4px;
+  margin-top: 4px;
+}
+
+.settings-dropdown.show {
+  display: flex;
+  gap: 2px;
+  justify-content: center;
+}
+
+.download-action,
+.clear-action,
+.delete-action,
+.view-action {
+  background: none;
+  border: none;
+  padding: 6px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition:
+    background 0.2s,
+    color 0.2s;
+}
+
+.download-action:disabled,
+.clear-action:disabled,
+.delete-action:disabled,
+.view-action:disabled,
+.download-btn:disabled,
+.delete-btn:disabled,
+.clear-btn:disabled,
+.view-btn:disabled,
+.btn-download:disabled,
+.btn-delete:disabled,
+.btn-view:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+@media (max-width: 1024px) {
+  .sidebar {
+    width: 80px;
+  }
+
+  .sidebar-resize-handle {
+    display: none;
+  }
+
+  .sidebar-header {
+    padding: 0;
+    justify-content: center;
+  }
+
+  .sidebar-nav {
+    padding: 0.5rem;
+  }
+
+  .nav-item {
+    justify-content: center;
+    padding: 0;
+    gap: 0;
+  }
+
+  .nav-item.active::before {
+    left: -0.5rem;
+  }
+
+  .nav-count {
+    position: absolute;
+    top: 1px;
+    right: 6px;
+    min-width: 16px;
+    height: 15px;
+    padding: 0 4px;
+    font-size: 0.625rem;
+  }
+
+  .nav-live-dot {
+    position: absolute;
+    top: 8px;
+    right: 14px;
+    margin: 0;
+  }
+
+  .logo span,
+  .sidebar-label,
+  .tree-folder span,
+  .tree-file span,
+  .nav-text,
+  .breadcrumb-text,
+  .tree-chevron {
+    display: none !important;
+  }
+
+  .logo,
+  .breadcrumb-item,
+  .tree-folder,
+  .tree-file {
+    gap: 0;
+    justify-content: center;
+  }
+
+  .tree-file.active {
+    background: transparent !important;
+    color: var(--primary) !important;
+    justify-content: center !important;
+  }
+
+  .tree-item {
+    margin-left: 0;
+    border-left: none;
+  }
+
+  .tree-item:not(.root) {
+    border-left: none;
+  }
+
+  .tree-folder,
+  .tree-file {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+
+  .sidebar.mobile-open {
+    transform: translateX(0);
+    width: 280px;
+  }
+
+  .sidebar.mobile-open .sidebar-resize-handle {
+    display: none;
+  }
+
+  .sidebar.mobile-open .sidebar-header {
+    justify-content: flex-start;
+    padding: 0 1.25rem;
+  }
+
+  .sidebar.mobile-open .sidebar-nav {
+    padding: 0.75rem;
+  }
+
+  .sidebar.mobile-open .nav-item {
+    justify-content: flex-start;
+    padding: 0 0.75rem;
+    gap: 0.625rem;
+  }
+
+  .sidebar.mobile-open .nav-item.active::before {
+    left: -0.75rem;
+  }
+
+  .sidebar.mobile-open .nav-count,
+  .sidebar.mobile-open .nav-live-dot {
+    position: static;
+    margin-left: auto;
+  }
+
+  .sidebar.mobile-open .tree-file.active {
+    background: var(--sidebar-active) !important;
+    color: var(--primary) !important;
+  }
+
+  .sidebar.mobile-open .logo span,
+  .sidebar.mobile-open .sidebar-label,
+  .sidebar.mobile-open .tree-folder span,
+  .sidebar.mobile-open .tree-file span,
+  .sidebar.mobile-open .nav-text,
+  .sidebar.mobile-open .tree-chevron {
+    display: inline !important;
+  }
+
+  .sidebar.mobile-open .logo {
+    justify-content: flex-start;
+    padding: 0.75rem 1rem;
+    gap: 0.5rem;
+  }
+
+  .sidebar.mobile-open .tree-folder,
+  .sidebar.mobile-open .tree-file {
+    justify-content: flex-start;
+  }
+}
+
+.file-tree-container {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px;
+}
+
+.tree-root {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.tree-root-item {
+  margin-bottom: 8px;
+}
+
+.tree-root-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.tree-root-children {
+  list-style: none;
+  padding-left: 0;
+}
+
+.tree-item {
+  position: relative;
+  list-style: none;
+  margin-top: 4px;
+}
+
+.tree-folder {
+  font-weight: 600;
+  color: var(--text-main);
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  padding: 4px 8px;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.tree-file {
+  color: var(--text-muted);
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+  padding: 4px 0;
+  border-radius: 4px;
+  transition: background 0.2s;
+}
+
+.tree-file-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 8px 0 0;
+  flex: 1;
+}
+
+.tree-file-name-wrapper {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex: 1;
+  min-width: 0;
+}
+
+.tree-file-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tree-file .tree-file-size {
+  flex: 0 0 auto;
+  min-width: auto;
+  overflow: visible;
+  text-overflow: clip;
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-muted);
+  margin-left: 10px;
+}
+
+.tree-folder:hover,
+.tree-file:hover {
+  background: var(--hover-bg);
+}
+
+.tree-chevron {
+  flex-shrink: 0;
+  opacity: 1;
+  transition: transform 0.2s;
+}
+
+.tree-chevron.is-collapsed {
+  transform: rotate(-90deg);
+}
+
+/* Main menu: colored icon tiles */
+
+.nav-icon-tile {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: var(--radius);
+  transition:
+    background-color 0.15s,
+    color 0.15s;
+}
+
+.nav-item .nav-icon-tile .nav-icon,
+.nav-item:hover .nav-icon-tile .nav-icon,
+.nav-item.active .nav-icon-tile .nav-icon {
+  color: inherit;
+}
+
+.nav-icon-tile.tone-primary {
+  background: var(--primary-light);
+  color: var(--primary);
+}
+
+.nav-icon-tile.tone-success {
+  background: color-mix(in srgb, var(--success) 14%, transparent);
+  color: var(--success);
+}
+
+.nav-icon-tile.tone-info {
+  background: color-mix(in srgb, var(--level-notice) 15%, transparent);
+  color: var(--level-notice);
+}
+
+.nav-icon-tile.tone-warning {
+  background: color-mix(in srgb, var(--warning) 15%, transparent);
+  color: var(--warning);
+}
+
+.nav-item.active .nav-icon-tile.tone-primary {
+  background: var(--primary);
+  color: #fff;
+}
+
+.nav-item.active .nav-icon-tile.tone-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.nav-item.active .nav-icon-tile.tone-info {
+  background: var(--level-notice);
+  color: #fff;
+}
+
+.nav-item.active .nav-icon-tile.tone-warning {
+  background: var(--warning);
+  color: #fff;
+}
+
+.nav-item:hover {
+  background: var(--hover-bg);
+  color: var(--primary);
+}
+
+/* File tree: tinted folder/file icons */
+
+.tree-folder .tree-icon {
+  color: var(--warning);
+}
+
+.tree-file .tree-icon {
+  color: var(--primary);
+  opacity: 0.75;
+}

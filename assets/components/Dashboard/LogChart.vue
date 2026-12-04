@@ -50,10 +50,10 @@
 
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import type { ApexOptions } from 'apexcharts'
 import ApexChart from 'vue3-apexcharts'
 import { useLogStore } from '@/stores/useLogStore'
 import { useI18n } from '@/i18n/useI18n'
-import { palette } from '@/utils/color'
 import type { TimelineFormat } from '@/types'
 
 const store = useLogStore()
@@ -105,9 +105,9 @@ const chartSeries = computed(() => {
   ]
 })
 
-const chartOptions = computed(() => {
-  const textColor = isDark.value ? '#94a3b8' : '#64748b'
-  const gridColor = isDark.value ? '#334155' : '#f1f5f9'
+const chartOptions = computed<ApexOptions>(() => {
+  const textColor = isDark.value ? '#8b939c' : '#636c76'
+  const gridColor = isDark.value ? '#2a2e33' : '#eceef1'
 
   return {
     chart: {
@@ -136,10 +136,9 @@ const chartOptions = computed(() => {
       animations: {
         enabled: true,
         easing: 'easeinout',
-        speed: 800,
+        speed: 400,
         animateGradually: {
-          enabled: true,
-          delay: 150,
+          enabled: false,
         },
         dynamicAnimation: {
           enabled: true,
@@ -147,21 +146,21 @@ const chartOptions = computed(() => {
         },
       },
     },
-    colors: [palette[0]],
+    colors: [isDark.value ? '#6f9be6' : '#3a6bc4'],
     dataLabels: {
       enabled: false,
     },
     stroke: {
       curve: 'smooth',
-      width: 3,
+      width: 2,
     },
     fill: {
-      type: 'gradient',
+      type: chartType.value === 'area' ? 'gradient' : 'solid',
       gradient: {
         shadeIntensity: 1,
-        opacityFrom: 0.45,
-        opacityTo: 0.05,
-        stops: [20, 100],
+        opacityFrom: 0.25,
+        opacityTo: 0.02,
+        stops: [0, 100],
       },
     },
     grid: {

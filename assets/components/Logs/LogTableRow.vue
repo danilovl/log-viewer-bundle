@@ -13,6 +13,7 @@
       logPageStatisticEnabled,
     ]"
     class="log-entry"
+    :class="'level-row-' + entry.level.toLowerCase()"
   >
     <td class="col-bookmark">
       <div class="bookmark-source-container">
@@ -34,9 +35,11 @@
       <span :class="'level-badge level-' + entry.level.toLowerCase()">{{ entry.level }}</span>
     </td>
     <td v-if="logPageStatisticEnabled" class="col-channel text-muted">
-      <div
+      <span
+        v-if="entry.channel"
+        class="channel-chip"
         v-html="highlight(entry.channel, store.filters.filterSearchHighlight ? store.filters.filterSearch : '')"
-      ></div>
+      ></span>
     </td>
     <td class="col-message">
       <LogMessage

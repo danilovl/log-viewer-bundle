@@ -1,0 +1,62 @@
+/* Global search and bookmarks pages. */
+
+.search-input-wrapper {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.search-input-wrapper .filter-input {
+  padding-right: 125px;
+}
+
+.bookmarks-view-container {
+  padding: 0;
+}
+
+#global-search-view {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+  padding: 0;
+}
+
+.search-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.search-actions {
+  display: flex;
+  gap: 12px;
+}
+
+/* Global Search Styles */
+
+.no-results-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.no-results-found p {
+  margin-top: 1rem;
+  font-size: 1.125rem;
+}
+
+.no-results-cell {
+  padding: 3rem !important;
+  color: var(--text-muted);
+  font-size: 1.125rem;
+}

@@ -3,6 +3,7 @@
 namespace Danilovl\LogViewerBundle\Tests\Unit\Action\Api;
 
 use Danilovl\LogViewerBundle\Action\Api\GetEntriesNewAction;
+use Danilovl\LogViewerBundle\DTO\LogViewerSource;
 use Danilovl\LogViewerBundle\Parser\Reader\{
     LogViewer,
     LogSourceManager
@@ -20,6 +21,7 @@ use Symfony\Component\HttpFoundation\{
 use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\User\UserInterface;
+use RuntimeException;
 
 class GetEntriesNewActionTest extends TestCase
 {
@@ -214,5 +216,114 @@ class GetEntriesNewActionTest extends TestCase
 
         $response = $this->action->__invoke();
         $this->assertEquals(200, $response->getStatusCode());
+    }
+
+    public function testWarningWhenWatcherCacheIsNotWritable(): void
+    {
+        $this->mockUser('cache-user');
+        $this->logSourceManager->method('getAllSources')->willReturn([]);
+
+        /** @var MockObject&LogViewer $logViewer */
+        $logViewer = $this->logViewer;
+        $logViewer->method('loadWatcherPositions')->willReturn([]);
+        $logViewer->expects($this->once())
+            ->method('saveWatcherPositions')
+            ->willReturn(false);
+
+        $response = $this->action->__invoke();
+        $data = $this->decodeResponse($response->getContent());
+
+        $this->assertCount(1, $data['warnings']);
+        $this->assertSame(GetEntriesNewAction::WARNING_CACHE_NOT_WRITABLE, $data['warnings'][0]['code']);
+    }
+
+    public function testNoWarningWhenWatcherCacheIsWritable(): void
+    {
+        $this->mockUser('cache-user');
+        $this->logSourceManager->method('getAllSources')->willReturn([]);
+
+        /** @var MockObject&LogViewer $logViewer */
+        $logViewer = $this->logViewer;
+        $logViewer->method('loadWatcherPositions')->willReturn([]);
+        $logViewer->expects($this->once())
+            ->method('saveWatcherPositions')
+            ->willReturn(true);
+
+        $response = $this->action->__invoke();
+        $data = $this->decodeResponse($response->getContent());
+
+        $this->assertSame([], $data['warnings']);
+    }
+
+    public function testWarningWhenSourceFails(): void
+    {
+        $this->mockUser('source-user');
+
+        $source = new LogViewerSource(
+            id: 'broken-id',
+            name: 'broken.log',
+            path: '/var/log/broken.log',
+            host: null,
+            parserType: null,
+            isValid: true,
+            isEmpty: false,
+            isTooLarge: false,
+            canDelete: false,
+            isDeletable: false,
+            canDownload: false,
+            isDownloadable: false,
+            isReadable: true,
+            size: 100,
+            modified: '2026-12-04 10:00:00'
+        );
+        $this->logSourceManager->method('getAllSources')->willReturn([$source]);
+
+        /** @var MockObject&LogViewer $logViewer */
+        $logViewer = $this->logViewer;
+        $logViewer->method('loadWatcherPositions')->willReturn(['broken-id' => 50]);
+        $logViewer->method('saveWatcherPositions')->willReturn(true);
+
+        $exception = new RuntimeException('Go parser error: boom');
+        $logViewer->expects($this->once())
+            ->method('getNewEntries')
+            ->willThrowException($exception);
+
+        $response = $this->action->__invoke();
+        $data = $this->decodeResponse($response->getContent());
+
+        $this->assertSame([], $data['entries']);
+        $this->assertCount(1, $data['warnings']);
+        $this->assertSame(GetEntriesNewAction::WARNING_SOURCE_FAILED, $data['warnings'][0]['code']);
+        $this->assertSame('broken-id', $data['warnings'][0]['sourceId']);
+        $this->assertSame('broken.log', $data['warnings'][0]['sourceName']);
+        $this->assertSame('Go parser error: boom', $data['warnings'][0]['message']);
+    }
+
+    private function mockUser(string $identifier): void
+    {
+        /** @var Stub&UserInterface $user */
+        $user = $this->createStub(UserInterface::class);
+        $user->method('getUserIdentifier')->willReturn($identifier);
+
+        /** @var Stub&TokenInterface $token */
+        $token = $this->createStub(TokenInterface::class);
+        $token->method('getUser')->willReturn($user);
+
+        /** @var Stub&TokenStorageInterface $tokenStorage */
+        $tokenStorage = $this->tokenStorage;
+        $tokenStorage->method('getToken')->willReturn($token);
+    }
+
+    /**
+     * @return array{entries: list<mixed>, warnings: list<array{code: string, sourceId: ?string, sourceName: ?string, message: string}>}
+     */
+    private function decodeResponse(string|false $content): array
+    {
+        $json = (string) $content;
+
+        /** @var array{entries: list<mixed>, warnings: list<array{code: string, sourceId: ?string, sourceName: ?string, message: string}>} $data */
+        $data = json_decode($json, true);
+
+        return $data;
     }
 }

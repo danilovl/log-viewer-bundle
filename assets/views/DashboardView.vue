@@ -32,7 +32,7 @@
               <div class="stat-card-title">{{ t('totalLogs') }}</div>
               <div class="stat-card-value">{{ store.dashboard.stats?.totalFiles }}</div>
             </div>
-            <div class="stat-icon-wrapper" style="background: rgba(99, 102, 241, 0.1); color: #6366f1">
+            <div class="stat-icon-wrapper tone-primary">
               <IconFolder :width="24" :height="24" />
             </div>
           </div>
@@ -43,18 +43,18 @@
                 {{ store.dashboard.stats?.totalEntries?.toLocaleString() }}
               </div>
             </div>
-            <div class="stat-icon-wrapper" style="background: rgba(16, 185, 129, 0.1); color: #10b981">
+            <div class="stat-icon-wrapper tone-success">
               <IconFile :width="24" :height="24" />
             </div>
           </div>
           <div class="stat-card">
             <div class="stat-card-content">
               <div class="stat-card-title">{{ t('errorsCritical') }}</div>
-              <div class="stat-card-value" style="color: var(--danger)">
+              <div class="stat-card-value" :class="{ 'is-danger': (store.dashboard.errorCount ?? 0) > 0 }">
                 {{ store.dashboard.errorCount?.toLocaleString() }}
               </div>
             </div>
-            <div class="stat-icon-wrapper" style="background: rgba(239, 68, 68, 0.1); color: #ef4444">
+            <div class="stat-icon-wrapper tone-danger">
               <IconAlert :width="24" :height="24" />
             </div>
           </div>
@@ -63,7 +63,7 @@
               <div class="stat-card-title">{{ t('totalSize') }}</div>
               <div class="stat-card-value">{{ formatBytes(store.dashboard.stats?.totalSize || 0) }}</div>
             </div>
-            <div class="stat-icon-wrapper" style="background: rgba(245, 158, 11, 0.1); color: #f59e0b">
+            <div class="stat-icon-wrapper tone-warning">
               <IconPackage :width="24" :height="24" />
             </div>
           </div>
@@ -76,21 +76,17 @@
         <div v-if="sortedLevels.length > 0" class="dashboard-section">
           <h4>{{ t('entriesByLevel') }}</h4>
           <div class="stats-grid small">
-            <div v-for="(item, idx) in sortedLevels" :key="item.level" class="stat-card">
+            <div
+              v-for="item in sortedLevels"
+              :key="item.level"
+              class="stat-card level-card"
+              :class="'level-card-' + item.level.toLowerCase()"
+            >
               <div class="stat-card-content">
                 <div class="stat-card-title">{{ item.level }}</div>
-                <div class="stat-card-value" :style="{ color: palette[idx % palette.length] }">
+                <div class="stat-card-value">
                   {{ item.count.toLocaleString() }}
                 </div>
-              </div>
-              <div
-                class="stat-icon-wrapper"
-                :style="{
-                  background: iconBg(palette[idx % palette.length]),
-                  color: palette[idx % palette.length],
-                }"
-              >
-                <IconLayers :width="18" :height="18" />
               </div>
             </div>
           </div>
@@ -99,20 +95,14 @@
         <div v-if="sortedChannels.length > 0" class="dashboard-section">
           <h4>{{ t('entriesByChannel') }}</h4>
           <div class="stats-grid small">
-            <div v-for="(item, idx) in sortedChannels" :key="item.channel" class="stat-card">
+            <div v-for="item in sortedChannels" :key="item.channel" class="stat-card">
               <div class="stat-card-content">
                 <div class="stat-card-title">{{ item.channel }}</div>
-                <div class="stat-card-value" :style="{ color: palette[(idx + 2) % palette.length] }">
+                <div class="stat-card-value">
                   {{ item.count.toLocaleString() }}
                 </div>
               </div>
-              <div
-                class="stat-icon-wrapper"
-                :style="{
-                  background: iconBg(palette[(idx + 2) % palette.length]),
-                  color: palette[(idx + 2) % palette.length],
-                }"
-              >
+              <div class="stat-icon-wrapper tone-muted">
                 <IconMenu :width="18" :height="18" />
               </div>
             </div>
@@ -123,7 +113,7 @@
           <h4>{{ t('entriesBySource') }}</h4>
           <div class="stats-grid small">
             <div
-              v-for="(source, idx) in sortedSources"
+              v-for="source in sortedSources"
               :key="source.id || source.name"
               v-tooltip="source.path"
               class="stat-card"
@@ -132,7 +122,7 @@
             >
               <div class="stat-card-content">
                 <div class="stat-card-title">{{ sourceTitle(source) }}</div>
-                <div class="stat-card-value" :style="{ color: sourceColor(source, idx) }">
+                <div class="stat-card-value" :class="sourceStateClass(source)">
                   {{ source.total.toLocaleString() }}
                 </div>
                 <div v-if="source.size !== undefined" class="source-subtitle">
@@ -142,13 +132,7 @@
                   {{ t('dataTime') }}: {{ source.calculatedAt }}
                 </div>
               </div>
-              <div
-                class="stat-icon-wrapper"
-                :style="{
-                  background: iconBg(sourceColor(source, idx)),
-                  color: sourceColor(source, idx),
-                }"
-              >
+              <div class="stat-icon-wrapper" :class="sourceStateClass(source) || 'tone-primary'">
                 <IconFile :width="18" :height="18" />
               </div>
               <div class="source-card-actions">
@@ -196,7 +180,7 @@
           <h4>{{ t('bookmarks') }}</h4>
           <div class="stats-grid small">
             <div
-              v-for="(source, idx) in bookmarkSources"
+              v-for="source in bookmarkSources"
               :key="'bm-' + (source.id || source.name)"
               v-tooltip="source.path"
               class="stat-card"
@@ -205,17 +189,11 @@
             >
               <div class="stat-card-content">
                 <div class="stat-card-title">{{ source.name }}</div>
-                <div class="stat-card-value" style="color: var(--warning)">
+                <div class="stat-card-value">
                   {{ source.bookmarkCount.toLocaleString() }}
                 </div>
               </div>
-              <div
-                class="stat-icon-wrapper"
-                :style="{
-                  background: iconBg('#f59e0b'),
-                  color: '#f59e0b',
-                }"
-              >
+              <div class="stat-icon-wrapper tone-warning">
                 <IconStar :width="18" :height="18" />
               </div>
             </div>
@@ -239,7 +217,6 @@ import { useLogStore } from '@/stores/useLogStore'
 import { useLogBookmarks } from '@/stores/log/useLogBookmarks'
 import { useI18n } from '@/i18n/useI18n'
 import { formatBytes, formatDateTime } from '@/utils/format'
-import { palette, iconBg } from '@/utils/color'
 import type { SourceInfo } from '@/types'
 import IconFolder from '@/components/icons/IconFolder.vue'
 import IconFile from '@/components/icons/IconFile.vue'
@@ -247,7 +224,6 @@ import IconAlert from '@/components/icons/IconAlert.vue'
 import IconPackage from '@/components/icons/IconPackage.vue'
 import IconClock from '@/components/icons/IconClock.vue'
 import IconRefresh from '@/components/icons/IconRefresh.vue'
-import IconLayers from '@/components/icons/IconLayers.vue'
 import IconMenu from '@/components/icons/IconMenu.vue'
 import IconStar from '@/components/icons/IconStar.vue'
 import IconEye from '@/components/icons/IconEye.vue'
@@ -345,16 +321,16 @@ function sourceTitle(source: SourceInfo): string {
   return source.name
 }
 
-function sourceColor(source: SourceInfo, idx: number): string {
-  if (source.isTooLarge) {
-    return '#f59e0b'
-  }
-
+function sourceStateClass(source: SourceInfo): string {
   if (source.isValid === false) {
-    return '#ef4444'
+    return 'is-danger'
   }
 
-  return palette[idx % palette.length]
+  if (source.isTooLarge) {
+    return 'is-warning'
+  }
+
+  return ''
 }
 
 function handleSourceClick(source: SourceInfo): void {

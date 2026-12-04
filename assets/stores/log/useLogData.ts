@@ -7,8 +7,33 @@ import {
   fetchLogEntriesCount,
   fetchNewLogEntries,
   fetchGlobalSearch,
+  type LiveWarning,
 } from '@/services/api'
 import { createDelayedWatcher } from './useDelayedLoading'
+import { useNotificationStore, type AppNotification } from '@/stores/useNotificationStore'
+import { useI18n } from '@/i18n/useI18n'
+
+const LIVE_NOTIFICATION_GROUP = 'live'
+
+function liveWarningToNotification(warning: LiveWarning, t: ReturnType<typeof useI18n>['t']): AppNotification {
+  if (warning.code === 'cache_not_writable') {
+    return {
+      id: 'live-cache',
+      type: 'error',
+      title: t('liveCacheNotWritableTitle'),
+      message: t('liveCacheNotWritable'),
+    }
+  }
+
+  const name = warning.sourceName || warning.sourceId || ''
+
+  return {
+    id: 'live-source-' + (warning.sourceId ?? name),
+    type: 'warning',
+    title: t('liveSourceFailedTitle', { name }),
+    message: warning.message,
+  }
+}
 
 interface SourceState {
   id: string
@@ -75,6 +100,8 @@ export function useLogData(options: LogDataOptions) {
   const logStats = ref<LogStats | null>(null)
   const dashboardStats = ref<DashboardStats | null>(null)
   const responseTime = ref<number | null>(null)
+  const notificationStore = useNotificationStore()
+  const { t } = useI18n()
   const liveCalculatedAt = ref<string | null>(null)
   const dashboardTimelineFormat = ref<TimelineFormat>('day')
 
@@ -353,8 +380,23 @@ export function useLogData(options: LogDataOptions) {
         const combined = [...result.entries, ...liveEntries.value]
         liveEntries.value = combined.slice(0, 100)
       }
+
+      const liveNotifications = result.warnings.map((warning) => {
+        return liveWarningToNotification(warning, t)
+      })
+      notificationStore.setGroup(LIVE_NOTIFICATION_GROUP, liveNotifications)
     } catch (e) {
       console.error('Failed  to  load  live  entries', e)
+
+      const message = e instanceof Error ? e.message : String(e)
+      notificationStore.setGroup(LIVE_NOTIFICATION_GROUP, [
+        {
+          id: 'live-request',
+          type: 'error',
+          title: t('liveRequestFailedTitle'),
+          message,
+        },
+      ])
     } finally {
       loadingRefs.live.value = false
     }

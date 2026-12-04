@@ -30,6 +30,8 @@
           text-input
           :enable-time-picker="true"
           :is-24="true"
+          auto-apply
+          :config="{ closeOnAutoApply: false }"
           :placeholder="t('dateFrom')"
           class="filter-input-datepicker"
           @update:model-value="onDateFromChange"
@@ -43,6 +45,8 @@
           text-input
           :enable-time-picker="true"
           :is-24="true"
+          auto-apply
+          :config="{ closeOnAutoApply: false }"
           :placeholder="t('dateTo')"
           class="filter-input-datepicker"
           @update:model-value="onDateToChange"

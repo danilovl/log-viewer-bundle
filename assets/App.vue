@@ -44,6 +44,7 @@
           </div>
         </div>
         <div class="header-right">
+          <HeaderNotifications />
           <div v-if="store.entries.responseTime !== null" class="header-response-time">
             <IconClock :width="14" :height="14" />
             <span>{{ store.entries.responseTime }}</span>
@@ -86,6 +87,7 @@ import { useLogStore } from '@/stores/useLogStore'
 import { useI18n } from '@/i18n/useI18n'
 import { useTheme } from '@/composables/useTheme'
 import SidebarLayout from '@/components/Sidebar/SidebarLayout.vue'
+import HeaderNotifications from '@/components/Header/HeaderNotifications.vue'
 import NoDataView from '@/views/NoDataView.vue'
 import SettingsModal from '@/components/UI/SettingsModal.vue'
 import ConfirmModal from '@/components/UI/ConfirmModal.vue'

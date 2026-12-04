@@ -20,7 +20,7 @@ readonly class GlobalSearchAction
 
     public function __invoke(LogViewerQuery $query): JsonResponse
     {
-        if (empty($query->sourceId) || (empty($query->level) && empty($query->search))) {
+        if (empty($query->sourceId)) {
             return new JsonResponse(['entries' => [], 'count' => 0]);
         }
 

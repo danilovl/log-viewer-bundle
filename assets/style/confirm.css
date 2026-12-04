@@ -1,0 +1,91 @@
+/* Confirm dialog (Clear / Delete / generic). */
+
+.confirm-modal {
+  --confirm-color: var(--primary);
+  max-width: 460px;
+  border-top: 3px solid var(--confirm-color);
+}
+
+.confirm-modal.confirm-warning {
+  --confirm-color: var(--warning);
+}
+
+.confirm-modal.confirm-danger {
+  --confirm-color: var(--danger);
+}
+
+.confirm-close {
+  position: absolute;
+  top: 0.625rem;
+  right: 0.625rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.confirm-body {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  padding: 1.5rem 3rem 1.25rem 1.5rem;
+}
+
+.confirm-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--confirm-color) 14%, var(--card-bg));
+  color: var(--confirm-color);
+}
+
+.confirm-text {
+  min-width: 0;
+}
+
+.confirm-text h3 {
+  margin: 0.125rem 0 0.375rem;
+  font-size: 1.0625rem;
+  font-weight: 600;
+  color: var(--text-main);
+}
+
+.confirm-text p {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+  overflow-wrap: anywhere;
+}
+
+.confirm-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.875rem 1.5rem;
+  border-top: 1px solid var(--border);
+  background: var(--bg-main);
+}
+
+.confirm-footer .btn {
+  min-width: 96px;
+  height: 36px;
+}
+
+.confirm-action {
+  background: var(--confirm-color);
+  border: 1px solid var(--confirm-color);
+  color: #fff;
+  font-weight: 600;
+}
+
+.confirm-action:hover {
+  filter: brightness(0.92);
+}
+
+.confirm-action:focus-visible {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--confirm-color) 30%, transparent);
+}

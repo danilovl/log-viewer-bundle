@@ -13,7 +13,9 @@
 
       <div v-if="store.source.parserType" class="stat-card stat-card-inline">
         <div class="stat-card-title">{{ t('parser') }}:</div>
-        <div class="stat-card-value">{{ store.source.parserType }}</div>
+        <div class="stat-card-value">
+          <span class="parser-chip">{{ store.source.parserType }}</span>
+        </div>
       </div>
 
       <div v-if="store.source.host" class="stat-card stat-card-inline">
@@ -28,7 +30,7 @@
           :title="t('bookmarksTitle')"
           @click="store.filters.filterBookmarks = !store.filters.filterBookmarks"
         >
-          <IconStar :width="16" :height="16" :fill="store.filters.filterBookmarks ? 'currentColor' : 'none'" />
+          <IconStar :width="14" :height="14" :fill="store.filters.filterBookmarks ? 'currentColor' : 'none'" />
           <span v-if="sourceBookmarksCount > 0" class="badge-bookmarks">
             {{ sourceBookmarksCount }}
           </span>
@@ -40,7 +42,7 @@
           :disabled="!store.source.isReadable"
           @click="handleViewContent"
         >
-          <IconEye :width="16" :height="16" />
+          <IconEye :width="14" :height="14" />
         </button>
         <button
           v-if="store.source.canDownload"
@@ -50,7 +52,7 @@
           :disabled="!store.source.isDownloadable"
           @click="store.downloadFile(store.source.id)"
         >
-          <IconDownload :width="16" :height="16" />
+          <IconDownload :width="14" :height="14" />
         </button>
         <button
           v-if="store.source.canDelete"
@@ -60,7 +62,7 @@
           :disabled="!store.source.isDeletable"
           @click="store.clearFile(store.source.id, getFileName(store.source.path))"
         >
-          <IconFileX :width="16" :height="16" />
+          <IconFileX :width="14" :height="14" />
         </button>
         <button
           v-if="store.source.canDelete"
@@ -70,41 +72,41 @@
           :disabled="!store.source.isDeletable"
           @click="store.deleteFile(store.source.id, getFileName(store.source.path))"
         >
-          <IconDelete :width="16" :height="16" />
+          <IconDelete :width="14" :height="14" />
         </button>
       </div>
     </div>
 
     <div v-if="store.effective.logPageStatisticEnabled" class="stats-grid small log-stats-grid">
-      <div class="stat-card">
+      <div class="stat-card accent-card accent-primary">
         <div class="stat-card-title">{{ t('totalEntries') }}</div>
         <div class="stat-card-value log-stats-value">
           <DotLoader v-if="store.entries.statsLoadingDelayed" />
           <template v-else>{{ entriesCountFormatted }}</template>
         </div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card accent-card accent-danger">
         <div class="stat-card-title">{{ t('errors') }}</div>
-        <div class="stat-card-value log-stats-value" style="color: var(--danger)">
+        <div class="stat-card-value log-stats-value is-danger">
           <DotLoader v-if="store.entries.statsLoadingDelayed" />
           <template v-else>{{ store.entries.errorCount?.toLocaleString() ?? '-' }}</template>
         </div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card accent-card accent-success">
         <div class="stat-card-title">{{ t('topChannel') }}</div>
         <div class="stat-card-value log-stats-value">
           <DotLoader v-if="store.entries.statsLoadingDelayed" />
           <template v-else>{{ store.entries.topChannel || '-' }}</template>
         </div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card accent-card accent-muted">
         <div class="stat-card-title">{{ t('lastModified') }}</div>
         <div class="stat-card-value log-stats-modified">
           <DotLoader v-if="store.entries.statsLoadingDelayed" />
           <template v-else>{{ formattedModified }}</template>
         </div>
       </div>
-      <div v-if="store.entries.stats?.calculatedAt" class="stat-card">
+      <div v-if="store.entries.stats?.calculatedAt" class="stat-card accent-card accent-muted">
         <div class="stat-card-title">{{ t('dataTime') }}</div>
         <div class="stat-card-value log-stats-modified">
           <DotLoader v-if="store.entries.statsLoadingDelayed" />

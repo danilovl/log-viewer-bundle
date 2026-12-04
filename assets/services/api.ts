@@ -269,12 +269,20 @@ export async function fetchLogEntriesCount(
   }
 }
 
+export interface LiveWarning {
+  code: 'cache_not_writable' | 'source_failed'
+  sourceId: string | null
+  sourceName: string | null
+  message: string
+}
+
 export async function fetchNewLogEntries(
   levels?: string[],
   sourceIds?: string[],
 ): Promise<{
   entries: LogEntry[]
   count: number
+  warnings: LiveWarning[]
   duration: number
   calculatedAt: string
 }> {
@@ -292,6 +300,7 @@ export async function fetchNewLogEntries(
 
   return {
     ...response.data,
+    warnings: response.data.warnings ?? [],
     duration,
   }
 }

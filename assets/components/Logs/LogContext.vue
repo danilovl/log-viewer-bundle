@@ -35,7 +35,7 @@ import { useLogStore } from '@/stores/useLogStore'
 import { useHighlight } from '@/composables/useHighlight'
 
 defineProps<{
-  context: Record<string, unknown>
+  context?: Record<string, unknown>
 }>()
 
 const store = useLogStore()

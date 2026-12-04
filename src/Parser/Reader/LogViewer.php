@@ -18,6 +18,7 @@ use Danilovl\LogViewerBundle\DTO\{
 use Danilovl\LogViewerBundle\Util\DateNormalizer;
 use DateTimeImmutable;
 use RuntimeException;
+use Psr\Cache\CacheItemPoolInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\Cache\{
     ItemInterface,
@@ -240,15 +241,30 @@ class LogViewer
     /**
      * @param array<string, int> $positions
      */
-    public function saveWatcherPositions(array $positions, ?string $userIdentifier = null): void
+    public function saveWatcherPositions(array $positions, ?string $userIdentifier = null): bool
     {
         $cacheKey = $this->getWatcherPositionsCacheKey($userIdentifier);
+
+        if ($this->cache instanceof CacheItemPoolInterface) {
+            $item = $this->cache->getItem($cacheKey);
+            $item->set($positions);
+            $item->expiresAfter(3_600);
+
+            if ($item instanceof ItemInterface) {
+                $item->tag(self::CACHE_TAG);
+            }
+
+            return $this->cache->save($item);
+        }
+
         $this->cache->get($cacheKey, static function (ItemInterface $item) use ($positions): array {
             $item->tag(self::CACHE_TAG);
             $item->expiresAfter(3_600);
 
             return $positions;
         }, INF);
+
+        return true;
     }
 
     /**

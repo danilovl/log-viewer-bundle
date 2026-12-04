@@ -82,17 +82,7 @@ function resetAllFiles(): void {
 }
 
 async function performSearch(): Promise<void> {
-  const hasLevel = !!store.filters.filterLevel
-  const hasSearch = !!store.filters.filterSearch
-  const hasDateFrom = !!store.filters.filterDateFrom
-  const hasDateTo = !!store.filters.filterDateTo
-  const hasChannel = !!store.filters.filterChannel
-
-  if (
-    store.isStructureLoaded &&
-    store.source.ids.length > 0 &&
-    (hasLevel || hasSearch || hasDateFrom || hasDateTo || hasChannel)
-  ) {
+  if (store.isStructureLoaded && store.source.ids.length > 0) {
     await store.loadGlobalSearchEntries()
   } else if (store.isStructureLoaded) {
     store.entries.data = []
@@ -101,6 +91,20 @@ async function performSearch(): Promise<void> {
 }
 
 store.applyFilters = performSearch
+
+watch(showFileModal, (isOpen, wasOpen) => {
+  if (!wasOpen || isOpen) {
+    return
+  }
+
+  if (store.pagination.currentPage !== 1) {
+    store.pagination.currentPage = 1
+
+    return
+  }
+
+  performSearch()
+})
 
 watch(
   [

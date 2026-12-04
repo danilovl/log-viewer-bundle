@@ -1,0 +1,17 @@
+{
+  "name": "demo/log-viewer-screens",
+  "type": "project",
+  "minimum-stability": "dev",
+  "prefer-stable": true,
+  "repositories": [{ "type": "path", "url": "/app", "options": { "symlink": true } }],
+  "require": {
+    "php": "^8.5",
+    "danilovl/log-viewer-bundle": "*@dev",
+    "symfony/serializer": "^8.0",
+    "symfony/property-access": "^8.0",
+    "symfony/property-info": "^8.0",
+    "symfony/framework-bundle": "^8.0",
+    "symfony/twig-bundle": "^8.0"
+  },
+  "config": { "allow-plugins": false }
+}

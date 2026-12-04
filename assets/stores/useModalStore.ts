@@ -7,7 +7,7 @@ export const useModalStore = defineStore('modal', () => {
   const message = ref('')
   const confirmText = ref('')
   const cancelText = ref('')
-  const type = ref<'primary' | 'danger'>('primary')
+  const type = ref<'primary' | 'warning' | 'danger'>('primary')
   const resolvePromise = ref<((value: boolean) => void) | null>(null)
 
   function confirm(options: {
@@ -15,7 +15,7 @@ export const useModalStore = defineStore('modal', () => {
     message: string
     confirmText?: string
     cancelText?: string
-    type?: 'primary' | 'danger'
+    type?: 'primary' | 'warning' | 'danger'
   }): Promise<boolean> {
     return new Promise((resolve) => {
       title.value = options.title || ''

@@ -19,6 +19,10 @@ use Exception;
 
 readonly class GetEntriesNewAction
 {
+    public const string WARNING_CACHE_NOT_WRITABLE = 'cache_not_writable';
+
+    public const string WARNING_SOURCE_FAILED = 'source_failed';
+
     public function __construct(
         private LogViewer $logViewer,
         private LogSourceManager $logSourceManager,
@@ -55,16 +59,19 @@ readonly class GetEntriesNewAction
                 $id = $source->id;
                 $lastPositions[$id] = (int) $source->size;
             }
-            $this->logViewer->saveWatcherPositions($lastPositions, $userIdentifier);
+            $isSaved = $this->logViewer->saveWatcherPositions($lastPositions, $userIdentifier);
+            $warnings = $isSaved ? [] : [$this->createCacheWarning()];
 
             return new JsonResponse([
                 'entries' => [],
                 'count' => 0,
+                'warnings' => $warnings,
                 'calculatedAt' => date('Y-m-d H:i:s')
             ]);
         }
 
         $allEntries = [];
+        $warnings = [];
         $positions = $lastPositions;
 
         foreach ($sources as $source) {
@@ -112,12 +119,20 @@ readonly class GetEntriesNewAction
                 foreach ($result['entries'] as $entry) {
                     $allEntries[] = $entry->withSourceId($source->id);
                 }
-            } catch (Exception) {
-                continue;
+            } catch (Exception $exception) {
+                $warnings[] = [
+                    'code' => self::WARNING_SOURCE_FAILED,
+                    'sourceId' => $source->id,
+                    'sourceName' => $source->name,
+                    'message' => $exception->getMessage()
+                ];
             }
         }
 
-        $this->logViewer->saveWatcherPositions($positions, $userIdentifier);
+        $isSaved = $this->logViewer->saveWatcherPositions($positions, $userIdentifier);
+        if (!$isSaved) {
+            $warnings[] = $this->createCacheWarning();
+        }
 
         usort($allEntries, static function ($a, $b): int {
             return $b->timestamp <=> $a->timestamp;
@@ -126,7 +141,21 @@ readonly class GetEntriesNewAction
         return new JsonResponse([
             'entries' => $allEntries,
             'count' => count($allEntries),
+            'warnings' => $warnings,
             'calculatedAt' => date('Y-m-d H:i:s')
         ]);
+    }
+
+    /**
+     * @return array{code: string, sourceId: null, sourceName: null, message: string}
+     */
+    private function createCacheWarning(): array
+    {
+        return [
+            'code' => self::WARNING_CACHE_NOT_WRITABLE,
+            'sourceId' => null,
+            'sourceName' => null,
+            'message' => 'Live watcher positions could not be saved: the log viewer cache is not writable.'
+        ];
     }
 }

@@ -28,7 +28,7 @@ It supports log reading through standard PHP methods as well as a high-performan
 - **View in Reader**: Open any log entry directly in the File Reader from the Dashboard, Logs, Live, or Global Search views to see its surrounding context.
 - **Auto-Refresh**: Configurable real-time updates for dashboard and individual log views.
 - **Font Size Control**: Adjust the font size in the File Reader dynamically for better readability.
-- **AI-Powered Analysis**: Quick "Ask AI" button for error logs, supporting ChatGPT, Perplexity, Gemini, Claude, and more.
+- **AI-Powered Analysis**: Quick "Ask AI" button for error logs: the prompt is passed in the URL to ChatGPT, Perplexity, Grok, Claude, Duck.ai, Brave Ask, Google AI Mode and Le Chat.
 - **Dark & Light Modes**: Full support for dark and light themes, respecting system preferences or manual toggle.
 - **Multilingual**: Supports 10+ languages (English, Russian, Chinese, Hindi, Spanish, French, Arabic, Portuguese, Japanese, German).
 - **Remote Logs**: View logs from remote servers via SSH/SFTP.
@@ -195,13 +195,15 @@ danilovl_log_viewer:
         # Log levels for which "Ask AI" button appears on log entries (default: [])
         # Supported: emergency, alert, critical, error, warning, notice, info, debug
         button_levels: []
-        # Custom AI chats configuration (default: presets for ChatGPT, Perplexity, Gemini, Claude, DeepSeek)
+        # AI chats (default: ChatGPT, Perplexity, Grok, Claude, Duck.ai, Brave Ask, Google AI Mode, Le Chat).
+        # With has_prompt: true the URL-encoded prompt is appended to the end of url,
+        # with has_prompt: false the url is opened as is.
         chats:
             - name: 'ChatGPT'
-              url: 'https://chatgpt.com/?q={prompt}'
+              url: 'https://chatgpt.com/?q='
               has_prompt: true
-            - name: 'Google Search'
-              url: 'https://www.google.com/search?q={prompt}'
+            - name: 'Gemini'
+              url: 'https://gemini.google.com/app'
               has_prompt: false
 
     # Custom API prefix for bundle routes (default: '/danilovl/log-viewer/api')
@@ -281,11 +283,10 @@ danilovl_log_viewer:
     ai:
         button_levels: [error, critical, alert, emergency]
         chats:
-            - { name: 'ChatGPT', url: 'https://chatgpt.com/?q={prompt}', has_prompt: true }
-            - { name: 'Perplexity', url: 'https://www.perplexity.ai/?q={prompt}', has_prompt: true }
-            - { name: 'Gemini', url: 'https://gemini.google.com/app?q={prompt}', has_prompt: true }
-            - { name: 'Claude', url: 'https://claude.ai/new?q={prompt}', has_prompt: true }
-            - { name: 'DeepSeek', url: 'https://chat.deepseek.com/?q={prompt}', has_prompt: true }
+            - { name: 'ChatGPT', url: 'https://chatgpt.com/?q=', has_prompt: true }
+            - { name: 'Perplexity', url: 'https://www.perplexity.ai/search?q=', has_prompt: true }
+            - { name: 'Claude', url: 'https://claude.ai/new?q=', has_prompt: true }
+            - { name: 'Duck.ai', url: 'https://duckduckgo.com/?ia=chat&q=', has_prompt: true }
 
     notifier:
         enabled: true

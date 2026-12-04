@@ -1,0 +1,7 @@
+/app/vendor/
+/app/composer.lock
+/app/public/bundles/
+/fs/
+/node_modules/
+/package-lock.json
+/live.trigger

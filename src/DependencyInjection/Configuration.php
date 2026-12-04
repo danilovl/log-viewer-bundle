@@ -205,7 +205,7 @@ final class Configuration implements ConfigurationInterface
                                 ->cannotBeEmpty()
                             ->end()
                             ->scalarNode('url')
-                                ->info('URL for the AI chat service. For search/prompt services, include query parameter (e.g., https://chatgpt.com/?q=).')
+                                ->info('URL for the AI chat service. With has_prompt the URL-encoded prompt is appended to the end, so the URL must end with the query parameter (e.g., https://chatgpt.com/?q=).')
                                 ->isRequired()
                                 ->cannotBeEmpty()
                             ->end()
@@ -227,29 +227,34 @@ final class Configuration implements ConfigurationInterface
                             'has_prompt' => true
                         ],
                         [
-                            'name' => 'DeepAI',
-                            'url' => 'https://deepai.org/chat?q=',
-                            'has_prompt' => true
-                        ],
-                        [
                             'name' => 'Grok',
                             'url' => 'https://grok.com/?q=',
                             'has_prompt' => true
                         ],
                         [
-                            'name' => 'Gemini',
-                            'url' => 'https://gemini.google.com/app',
-                            'has_prompt' => false
-                        ],
-                        [
-                            'name' => 'Copilot',
-                            'url' => 'https://www.bing.com/chat',
-                            'has_prompt' => false
-                        ],
-                        [
                             'name' => 'Claude',
-                            'url' => 'https://claude.ai/l',
-                            'has_prompt' => false
+                            'url' => 'https://claude.ai/new?q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'Duck.ai',
+                            'url' => 'https://duckduckgo.com/?ia=chat&q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'Brave Ask',
+                            'url' => 'https://search.brave.com/ask?q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'Google AI Mode',
+                            'url' => 'https://www.google.com/search?udm=50&q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'Le Chat',
+                            'url' => 'https://chat.mistral.ai/chat?q=',
+                            'has_prompt' => true
                         ]
                     ])
                 ->end()

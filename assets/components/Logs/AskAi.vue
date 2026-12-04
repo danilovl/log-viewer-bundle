@@ -8,30 +8,34 @@
         <span>{{ t('askAI') }}</span>
       </button>
       <div v-if="isOpen" :class="['ai-menu', direction]">
-        <div class="ai-menu-header">{{ t('askWithPrompt') }}</div>
-        <button
-          v-for="chat in aiChatsWithPrompt"
-          :key="chat.name"
-          type="button"
-          class="ai-menu-item"
-          @click="openAiEditor(chat)"
-        >
-          <span class="ai-menu-chat-name">{{ chat.name }}</span>
-        </button>
+        <template v-if="aiChatsWithPrompt.length > 0">
+          <div class="ai-menu-header">{{ t('askWithPrompt') }}</div>
+          <button
+            v-for="chat in aiChatsWithPrompt"
+            :key="chat.name"
+            type="button"
+            class="ai-menu-item"
+            @click="openAiEditor(chat)"
+          >
+            <span class="ai-menu-chat-name">{{ chat.name }}</span>
+          </button>
+        </template>
 
-        <div class="ai-menu-divider"></div>
-        <div class="ai-menu-header">{{ t('justOpenChat') }}</div>
+        <template v-if="aiChatsWithoutPrompt.length > 0">
+          <div v-if="aiChatsWithPrompt.length > 0" class="ai-menu-divider"></div>
+          <div class="ai-menu-header">{{ t('justOpenChat') }}</div>
 
-        <a
-          v-for="chat in aiChatsWithoutPrompt"
-          :key="chat.name"
-          :href="getAiUrl(chat)"
-          target="_blank"
-          class="ai-menu-item"
-          @click="isOpen = false"
-        >
-          <span class="ai-menu-chat-name">{{ chat.name }}</span>
-        </a>
+          <a
+            v-for="chat in aiChatsWithoutPrompt"
+            :key="chat.name"
+            :href="getAiUrl(chat)"
+            target="_blank"
+            class="ai-menu-item"
+            @click="isOpen = false"
+          >
+            <span class="ai-menu-chat-name">{{ chat.name }}</span>
+          </a>
+        </template>
       </div>
     </div>
   </div>

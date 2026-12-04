@@ -2,35 +2,37 @@
   <aside v-if="!store.isZenMode" :class="['sidebar', { 'mobile-open': store.sidebarMobileOpen }]">
     <div class="sidebar-header">
       <div class="logo">
-        <IconLogo :width="24" :height="24" />
+        <IconLogo :width="22" :height="22" />
         <span>{{ t('logViewer') }}</span>
       </div>
-      <router-link id="btn-show-dashboard" to="/dashboard" class="source-item" active-class="active">
-        <IconDashboard class-name="nav-icon" :width="18" :height="18" />
+    </div>
+
+    <nav class="sidebar-nav">
+      <router-link id="btn-show-dashboard" to="/dashboard" class="nav-item" active-class="active">
+        <span class="nav-icon-tile tone-primary"><IconDashboard class-name="nav-icon" :width="15" :height="15" /></span>
         <span class="nav-text">{{ t('dashboard') }}</span>
       </router-link>
       <router-link
         v-if="store.config.liveLogPageEnabled"
         id="btn-show-live"
         to="/live"
-        class="source-item"
+        class="nav-item"
         active-class="active"
       >
-        <IconZap class-name="nav-icon" :width="18" :height="18" />
+        <span class="nav-icon-tile tone-success"><IconZap class-name="nav-icon" :width="15" :height="15" /></span>
         <span class="nav-text">{{ t('liveUpdate') }}</span>
+        <span class="nav-live-dot"></span>
       </router-link>
-      <router-link id="btn-show-global-search" to="/global-search" class="source-item" active-class="active">
-        <IconSearch class-name="nav-icon" :width="18" :height="18" />
+      <router-link id="btn-show-global-search" to="/global-search" class="nav-item" active-class="active">
+        <span class="nav-icon-tile tone-info"><IconSearch class-name="nav-icon" :width="15" :height="15" /></span>
         <span class="nav-text">{{ t('globalSearch') }}</span>
       </router-link>
-      <router-link id="btn-show-bookmarks" to="/bookmarks" class="source-item" active-class="active">
-        <div class="nav-icon-container">
-          <IconStar class-name="nav-icon" :width="18" :height="18" />
-          <span v-if="bookmarksCount > 0" class="nav-badge">{{ bookmarksCount }}</span>
-        </div>
+      <router-link id="btn-show-bookmarks" to="/bookmarks" class="nav-item" active-class="active">
+        <span class="nav-icon-tile tone-warning"><IconStar class-name="nav-icon" :width="15" :height="15" /></span>
         <span class="nav-text">{{ t('bookmarks') }}</span>
+        <span v-if="bookmarksCount > 0" class="nav-count">{{ bookmarksCount }}</span>
       </router-link>
-    </div>
+    </nav>
 
     <div class="sidebar-content">
       <div class="sidebar-label">{{ t('logSources') }}</div>

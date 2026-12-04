@@ -38,7 +38,7 @@ export function useLogFiles(
     const confirmed = await modalStore.confirm({
       title: t('clear'),
       message: t('clearConfirm', { name }),
-      type: 'danger',
+      type: 'warning',
       confirmText: t('clear'),
     })
 

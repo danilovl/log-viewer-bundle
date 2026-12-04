@@ -6,7 +6,7 @@ import { vTooltip } from '@/directives/tooltip'
 import { useLogStore } from '@/stores/useLogStore'
 import { setApiPrefix } from '@/services/api'
 import type { AppConfig } from '@/types'
-import '@/style/dashboard.css'
+import '@/style/index.css'
 ;(async () => {
   const appElement = document.getElementById('app')
   if (!appElement) {

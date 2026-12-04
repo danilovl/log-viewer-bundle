@@ -11,14 +11,6 @@ export function formatBytes(bytes: number, decimals: number = 2): string {
   return parseFloat((bytes / Math.pow(k, i)).toFixed(dm)) + '  ' + sizes[i]
 }
 
-export function hexToRgb(hex: string): { r: number; g: number; b: number } {
-  const r = parseInt(hex.substring(1, 3), 16)
-  const g = parseInt(hex.substring(3, 5), 16)
-  const b = parseInt(hex.substring(5, 7), 16)
-
-  return { r, g, b }
-}
-
 export function parseTimestamp(ts: string): { datePart: string; timePart: string } {
   const separator = ts.includes('T') ? 'T' : '  '
   if (!ts.includes(separator)) {

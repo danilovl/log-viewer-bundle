@@ -111,6 +111,12 @@ export interface TranslationMessages {
   cancel: string
   loading: string
   liveUpdate: string
+  notifications: string
+  dismiss: string
+  liveCacheNotWritableTitle: string
+  liveCacheNotWritable: string
+  liveSourceFailedTitle: string
+  liveRequestFailedTitle: string
   live: string
   viewLogs: string
   settings: string
@@ -269,6 +275,13 @@ const en: TranslationMessages = {
   cancel: 'Cancel',
   loading: 'Loading...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'View logs',
   settings: 'Settings',
@@ -423,6 +436,13 @@ const zh: TranslationMessages = {
   cancel: '取消',
   loading: '加载中...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: '查看日志',
   settings: 'Settings',
@@ -578,6 +598,13 @@ const hi: TranslationMessages = {
   cancel: 'रद्द करें',
   loading: 'लोड हो रहा है...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'लॉग देखें',
   settings: 'Settings',
@@ -735,6 +762,13 @@ const es: TranslationMessages = {
   cancel: 'Cancelar',
   loading: 'Cargando...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'Ver logs',
   settings: 'Settings',
@@ -893,6 +927,13 @@ const fr: TranslationMessages = {
   cancel: 'Annuler',
   loading: 'Chargement...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'Voir les logs',
   settings: 'Paramètres',
@@ -1048,6 +1089,13 @@ const ar: TranslationMessages = {
   cancel: 'إلغاء',
   loading: 'جاري التحميل...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'عرض السجلات',
   settings: 'Settings',
@@ -1205,6 +1253,13 @@ const pt: TranslationMessages = {
   cancel: 'Cancelar',
   loading: 'Carregando...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'Ver logs',
   settings: 'Settings',
@@ -1361,6 +1416,13 @@ const ru: TranslationMessages = {
   cancel: 'Отмена',
   loading: 'Загрузка...',
   liveUpdate: 'Живое обновление',
+  notifications: 'Уведомления',
+  dismiss: 'Скрыть',
+  liveCacheNotWritableTitle: 'Live-обновления не работают',
+  liveCacheNotWritable:
+    'Веб-сервер не может записать в директорию кэша log viewer (var/cache/<env>/danilovl_log_viewer), поэтому новые записи не отслеживаются. Проверьте владельца и права директории.',
+  liveSourceFailedTitle: 'Не удалось прочитать {name}',
+  liveRequestFailedTitle: 'Ошибка запроса Live',
   live: 'В эфире',
   viewLogs: 'Просмотреть логи',
   settings: 'Настройки',
@@ -1516,6 +1578,13 @@ const ja: TranslationMessages = {
   cancel: 'キャンセル',
   loading: '読み込み中...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'ログを表示',
   settings: 'Settings',
@@ -1674,6 +1743,13 @@ const de: TranslationMessages = {
   cancel: 'Abbrechen',
   loading: 'Laden...',
   liveUpdate: 'Live log stream',
+  notifications: 'Notifications',
+  dismiss: 'Dismiss',
+  liveCacheNotWritableTitle: 'Live updates are not working',
+  liveCacheNotWritable:
+    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceFailedTitle: 'Failed to read {name}',
+  liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
   viewLogs: 'Logs anzeigen',
   settings: 'Einstellungen',

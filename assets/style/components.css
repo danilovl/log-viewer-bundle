@@ -1,0 +1,344 @@
+/* Shared UI components: refresh countdown, skeletons, empty state, toasts. */
+
+.refresh-countdown {
+  height: 38px;
+}
+
+.refresh-countdown svg {
+  flex-shrink: 0;
+}
+
+.countdown-value {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 2rem;
+  text-align: center;
+  background-color: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  margin: 1rem 0;
+}
+
+.empty-state-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80px;
+  height: 80px;
+  background-color: var(--bg-main);
+  color: var(--text-muted);
+  border-radius: 50%;
+  margin-bottom: 1.5rem;
+}
+
+.empty-state-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--text-main);
+  margin: 0 0 0.5rem;
+}
+
+.empty-state-description {
+  font-size: 0.95rem;
+  color: var(--text-muted);
+  max-width: 400px;
+  margin: 0 0 1.5rem;
+}
+
+.empty-state-action {
+  margin-top: 0.5rem;
+}
+
+.dashboard-action-item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem 0.75rem;
+  background: var(--bg-main);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  font-size: 0.85rem;
+  height: 32px;
+  box-sizing: border-box;
+}
+
+.stats-skeleton-row {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.stats-skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1.5rem;
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 4px;
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-line.title {
+  width: 60%;
+  margin-bottom: 0.75rem;
+  height: 10px;
+}
+
+.skeleton-line.value {
+  width: 40%;
+  height: 18px;
+}
+
+.skeleton-table-card {
+  overflow: hidden;
+}
+
+.skeleton-table-header {
+  display: flex;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  background: var(--bg-main);
+  gap: 1rem;
+}
+
+.header-col {
+  height: 14px;
+}
+
+.skeleton-table-row {
+  display: flex;
+  padding: 1rem;
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+  align-items: center;
+}
+
+.skeleton-col {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.skeleton-line.ts {
+  width: 80%;
+}
+
+.skeleton-line.ts.small {
+  width: 50%;
+  height: 8px;
+}
+
+.skeleton-badge {
+  width: 60px;
+  height: 20px;
+  border-radius: 9999px;
+}
+
+.skeleton-line.channel {
+  width: 70%;
+}
+
+.skeleton-line.message {
+  width: 95%;
+}
+
+.skeleton-line.message.short {
+  width: 40%;
+}
+
+.skeleton-line,
+.skeleton-badge,
+.skeleton-card,
+.skeleton-btn,
+.skeleton-page {
+  background: linear-gradient(90deg, var(--skeleton-base) 25%, var(--skeleton-shine) 50%, var(--skeleton-base) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-line.header-col {
+  background: linear-gradient(90deg, var(--skeleton-header) 25%, var(--skeleton-shine) 50%, var(--skeleton-header) 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+.skeleton-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border);
+  min-height: 80px;
+}
+
+.skeleton-pagination .skeleton-btn {
+  width: 80px;
+  height: 32px;
+  border-radius: 0.375rem;
+}
+
+.skeleton-pagination .skeleton-page {
+  width: 32px;
+  height: 32px;
+  border-radius: 0.375rem;
+}
+
+@media (max-width: 480px) {
+  .refresh-countdown {
+    width: 100%;
+  }
+}
+
+.refresh-countdown {
+  cursor: help;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+  background: var(--card-bg);
+  padding: 4px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border);
+  min-width: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  text-align: center;
+}
+
+.chart-skeleton-box {
+  height: 350px;
+  width: 100%;
+}
+
+.stats-skeleton-grid.small {
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 1rem;
+}
+
+.skeleton-card {
+  border-radius: 0.5rem;
+  padding: 1rem;
+  border: 1px solid var(--border);
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 100px;
+  min-width: 0;
+}
+
+.skeleton-card.mini {
+  flex: 0 0 auto;
+  min-width: 200px;
+  padding: 0.75rem 1rem;
+  height: 60px;
+}
+
+.toast-container {
+  position: fixed;
+  top: 1rem;
+  right: 1rem;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  max-width: 400px;
+  pointer-events: none;
+}
+
+.toast-item {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 0.5rem;
+  background-color: var(--card-bg);
+  box-shadow: var(--shadow-md);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.toast-message {
+  flex: 1;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--text-main);
+  line-height: 1.4;
+}
+
+.toast-close {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  opacity: 0.6;
+}
+
+.toast-close:hover {
+  opacity: 1;
+}
+
+.toast-success {
+  border-left-color: var(--success);
+}
+
+.toast-error {
+  border-left-color: var(--danger);
+}
+
+.toast-warning {
+  border-left-color: var(--warning);
+}
+
+.toast-info {
+  border-left-color: var(--info);
+}
+
+.toast-success .toast-icon {
+  color: var(--success);
+}
+
+.toast-error .toast-icon {
+  color: var(--danger);
+}
+
+.toast-warning .toast-icon {
+  color: var(--warning);
+}
+
+.toast-info .toast-icon {
+  color: var(--info);
+}
+
+.toast-enter-from {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+.toast-leave-to {
+  opacity: 0;
+  transform: translateX(30px);
+}
+
+.toast-leave-active {
+  position: absolute;
+}

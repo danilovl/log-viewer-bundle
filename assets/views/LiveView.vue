@@ -34,13 +34,6 @@
             {{ store.effective.liveSelectedLevels.length }}
           </span>
         </button>
-        <LevelSelectionModal
-          v-model="showLevelModal"
-          :selected-levels="store.effective.liveSelectedLevels"
-          @toggle="toggleLevel"
-          @select-all="selectAllLevels"
-          @reset-all="resetAllLevels"
-        />
         <RefreshCountdown
           v-if="store.effective.showLiveRefreshCountdown"
           :countdown="store.live.refreshCountdown"
