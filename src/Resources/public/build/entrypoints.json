@@ -2,10 +2,10 @@
   "entrypoints": {
     "log_viewer": {
       "css": [
-        "/bundles/logviewer/build/log_viewer.b1b3ae21.css"
+        "/bundles/logviewer/build/log_viewer.85806a8f.css"
       ],
       "js": [
-        "/bundles/logviewer/build/log_viewer.da26ddcd.js"
+        "/bundles/logviewer/build/log_viewer.11ba06b6.js"
       ]
     }
   }
