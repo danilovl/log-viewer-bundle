@@ -24,7 +24,7 @@ final class LogNotifierTest extends KernelTest
 
     protected function setUp(): void
     {
-        $this->bootKernel([
+        $kernelConfig = [
             'notifier' => [
                 'enabled' => true,
                 'rules' => [
@@ -36,7 +36,9 @@ final class LogNotifierTest extends KernelTest
                     ]
                 ]
             ]
-        ]);
+        ];
+
+        $this->bootKernel($kernelConfig);
 
         $this->notifier = $this->createMock(NotifierInterface::class);
 
@@ -87,7 +89,7 @@ final class LogNotifierTest extends KernelTest
     #[AllowMockObjectsWithoutExpectations]
     public function testNotifyWithContainsMatch(): void
     {
-        $this->bootKernel([
+        $kernelConfig = [
             'notifier' => [
                 'enabled' => true,
                 'rules' => [
@@ -99,7 +101,9 @@ final class LogNotifierTest extends KernelTest
                     ]
                 ]
             ]
-        ]);
+        ];
+
+        $this->bootKernel($kernelConfig);
 
         $this->notifier = $this->createMock(NotifierInterface::class);
 

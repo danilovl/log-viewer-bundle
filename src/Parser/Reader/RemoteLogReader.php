@@ -27,6 +27,7 @@ class RemoteLogReader
 
         if ($type === 'ssh' || $type === 'sftp') {
             $handle = $this->openSftpFile($hostName, $path, $hostConfig);
+
             if ($offset !== null && $offset > 0) {
                 fseek($handle, $offset);
             }
@@ -37,6 +38,7 @@ class RemoteLogReader
         if ($type === 'http' || $type === 'https') {
             $url = $this->buildHttpUrl($hostConfig, $path);
             $context = null;
+
             if ($offset !== null && $offset > 0) {
                 $context = stream_context_create([
                     'http' => [
@@ -104,7 +106,9 @@ class RemoteLogReader
         }
 
         if ($sshKey !== '') {
-            if (!ssh2_auth_pubkey_file($connection, $user, $sshKey . '.pub', $sshKey, $password)) {
+            $sshPublicKey = $sshKey . '.pub';
+
+            if (!ssh2_auth_pubkey_file($connection, $user, $sshPublicKey, $sshKey, $password)) {
                 throw new RuntimeException("SSH authentication failed for $hostName using public key.");
             }
         } elseif ($user !== '' && $password !== '') {
@@ -141,6 +145,7 @@ class RemoteLogReader
         $password = $hostConfig->password;
 
         $url = "$protocol://";
+
         if ($user !== null && $password !== null) {
             $url .= rawurlencode($user) . ':' . rawurlencode($password) . '@';
         } elseif ($user !== null) {

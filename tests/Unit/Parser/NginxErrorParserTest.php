@@ -17,8 +17,12 @@ final class NginxErrorParserTest extends TestCase
     }
 
     #[DataProvider('provideParseCases')]
-    public function testParse(string $line, string $expectedLevel, string $expectedMessage, ?string $expectedCid = null): void
-    {
+    public function testParse(
+        string $line,
+        string $expectedLevel,
+        string $expectedMessage,
+        ?string $expectedCid = null
+    ): void {
         $logEntry = $this->parser->parse($line, 'test.log');
 
         $this->assertSame($expectedLevel, $logEntry->level);

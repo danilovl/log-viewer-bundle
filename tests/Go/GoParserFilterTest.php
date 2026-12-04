@@ -89,8 +89,14 @@ final class GoParserFilterTest extends TestCase
     }
 
     #[DataProvider('provideSearchFilterCases')]
-    public function testSearchFilter(string $logFile, string $parser, string $search, int $expectedCount, bool $regex = false, bool $caseSensitive = false): void
-    {
+    public function testSearchFilter(
+        string $logFile,
+        string $parser,
+        string $search,
+        int $expectedCount,
+        bool $regex = false,
+        bool $caseSensitive = false
+    ): void {
         $logPath = $this->getLogPath($logFile);
         $cmd = [
             $this->binaryPath,

@@ -103,7 +103,8 @@ class LogViewer
             $cacheParserType = $parserType ?? '';
             $cacheHost = $host ?? '';
 
-            $cacheKey = sprintf('%s.stats.%s', self::CACHE_TAG, sha1($filePath . $cacheParserType . $cacheHost . ($timelineFormat ?? '')));
+            $cacheKeySource = $filePath . $cacheParserType . $cacheHost . ($timelineFormat ?? '');
+            $cacheKey = sprintf('%s.stats.%s', self::CACHE_TAG, sha1($cacheKeySource));
 
             /** @var LogViewerStats $cachedStats */
             $cachedStats = $this->cache->get($cacheKey, function (ItemInterface $item) use ($filePath, $parserType, $filters, $host, $timelineFormat): LogViewerStats {
@@ -119,8 +120,12 @@ class LogViewer
         return $this->doGetStats($filePath, $parserType, $filters, $host, $timelineFormat);
     }
 
-    public function getCount(string $filePath, ?string $parserType, ?LogViewerFilters $filters = null, ?string $host = null): int
-    {
+    public function getCount(
+        string $filePath,
+        ?string $parserType,
+        ?LogViewerFilters $filters = null,
+        ?string $host = null
+    ): int {
         $hasFilters = $filters !== null && $filters->hasFilters;
 
         if ($this->configurationProvider->cacheStatisticEnabled &&
@@ -129,7 +134,8 @@ class LogViewer
             $cacheParserType = $parserType ?? '';
             $cacheHost = $host ?? '';
 
-            $cacheKey = sprintf('%s.count.%s', self::CACHE_TAG, sha1($filePath . $cacheParserType . $cacheHost));
+            $cacheKeySource = $filePath . $cacheParserType . $cacheHost;
+            $cacheKey = sprintf('%s.count.%s', self::CACHE_TAG, sha1($cacheKeySource));
 
             /** @var int $cachedCount */
             $cachedCount = $this->cache->get($cacheKey, function (ItemInterface $item) use ($filePath, $parserType, $filters, $host): int {
@@ -199,8 +205,12 @@ class LogViewer
         return $stats;
     }
 
-    private function doGetCount(string $filePath, ?string $parserType, ?LogViewerFilters $filters = null, ?string $host = null): int
-    {
+    private function doGetCount(
+        string $filePath,
+        ?string $parserType,
+        ?LogViewerFilters $filters = null,
+        ?string $host = null
+    ): int {
         $isGoParserEnabled = $this->isGoParserEnabled($parserType);
         if ($isGoParserEnabled) {
             try {
@@ -262,6 +272,7 @@ class LogViewer
     private function getWatcherPositionsCacheKey(?string $userIdentifier = null): string
     {
         $key = self::CACHE_TAG . '.watcher_positions';
+
         if ($userIdentifier !== null) {
             $key .= '.' . sha1($userIdentifier);
         }
@@ -307,6 +318,7 @@ class LogViewer
         // Counting lines reads the whole file: do it once per request.
         $totalLines = $this->fileContentReader->getTotalLines($filePath);
         $lines = array_values($this->fileContentReader->readLines($filePath, $page, $limit, $line, $totalLines));
+
         if ($line !== null) {
             $page = (int) floor($line / $limit) + 1;
         }

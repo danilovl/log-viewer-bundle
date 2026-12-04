@@ -67,7 +67,9 @@ readonly class GoLogClient
         if (!$isSuccessful) {
             $errorOutput = $process->getErrorOutput();
 
-            throw new RuntimeException('Go parser error: ' . $errorOutput);
+            $message = 'Go parser error: ' . $errorOutput;
+
+            throw new RuntimeException($message);
         }
 
         $output = $process->getOutput();
@@ -157,8 +159,12 @@ readonly class GoLogClient
         return $stats;
     }
 
-    public function getCount(string $filePath, ?string $parserType, ?LogViewerFilters $filters = null, ?string $hostName = null): int
-    {
+    public function getCount(
+        string $filePath,
+        ?string $parserType,
+        ?LogViewerFilters $filters = null,
+        ?string $hostName = null
+    ): int {
         if ($hostName === null && (!is_file($filePath) || filesize($filePath) === 0)) {
             return 0;
         }
@@ -224,6 +230,7 @@ readonly class GoLogClient
         }
 
         $offset = ($page - 1) * $limit;
+
         if ($line !== null) {
             $offset = $line;
         }
@@ -256,7 +263,9 @@ readonly class GoLogClient
         if (!$process->isSuccessful()) {
             $errorOutput = $process->getErrorOutput();
 
-            throw new RuntimeException('Go parser file_content error: ' . $errorOutput);
+            $message = 'Go parser file_content error: ' . $errorOutput;
+
+            throw new RuntimeException($message);
         }
 
         $output = $process->getOutput();

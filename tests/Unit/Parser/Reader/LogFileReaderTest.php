@@ -8,10 +8,7 @@ use Danilovl\LogViewerBundle\Parser\{
     MonologLineParser
 };
 use Danilovl\LogViewerBundle\Tests\LogPathTrait;
-use Danilovl\LogViewerBundle\Parser\Reader\{
-    LogFileReader
-
-};
+use Danilovl\LogViewerBundle\Parser\Reader\LogFileReader;
 use PHPUnit\Framework\TestCase;
 
 final class LogFileReaderTest extends TestCase

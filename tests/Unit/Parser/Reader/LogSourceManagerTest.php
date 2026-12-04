@@ -271,7 +271,7 @@ final class LogSourceManagerTest extends TestCase
 
     public function testGetFolderStructureWithRemoteHosts(): void
     {
-        $remoteHost = RemoteHost::fromArray([
+        $remoteHostConfig = [
             'name' => 'remote-1',
             'type' => 'ssh',
             'host' => '127.0.0.1',
@@ -279,7 +279,9 @@ final class LogSourceManagerTest extends TestCase
             'dirs' => [],
             'files' => ['/var/log/remote.log'],
             'ignore' => []
-        ]);
+        ];
+
+        $remoteHost = RemoteHost::fromArray($remoteHostConfig);
 
         $configProvider = $this->createConfigurationProvider(
             sourceRemoteHosts: [$remoteHost]

@@ -33,7 +33,8 @@ final class GoParserAutoDetectTest extends TestCase
         $process = new Process($cmd);
         $process->run();
 
-        $this->assertTrue($process->isSuccessful(), "Failed auto-detect for {$logFile}. Error: " . $process->getErrorOutput());
+        $failureMessage = "Failed auto-detect for {$logFile}. Error: " . $process->getErrorOutput();
+        $this->assertTrue($process->isSuccessful(), $failureMessage);
 
         $output = mb_trim($process->getOutput());
         $this->assertNotEmpty($output);

@@ -32,7 +32,7 @@ class GetEntriesNewActionTest extends KernelTest
         file_put_contents($this->logFile, "[2023-01-01 12:00:00] app.DEBUG: Initial line [] []\n");
         clearstatcache(true, $this->logFile);
 
-        $this->bootKernel([
+        $kernelConfig = [
             'sources' => [
                 'files' => [$this->logFile]
             ],
@@ -42,7 +42,9 @@ class GetEntriesNewActionTest extends KernelTest
             'parser' => [
                 'default' => 'monolog'
             ]
-        ]);
+        ];
+
+        $this->bootKernel($kernelConfig);
 
         /** @var GetEntriesNewAction $action */
         $action = $this->container->get(GetEntriesNewAction::class);

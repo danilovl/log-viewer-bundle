@@ -3,10 +3,7 @@
 namespace Danilovl\LogViewerBundle\Tests\Unit\Parser;
 
 use Danilovl\LogViewerBundle\Interfaces\LogParserGoPatternInterface;
-use Danilovl\LogViewerBundle\Parser\{
-
-    JsonLogParser
-};
+use Danilovl\LogViewerBundle\Parser\JsonLogParser;
 use Generator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;

@@ -40,6 +40,7 @@ readonly class GetEntriesNewAction
         if (empty($userIdentifier)) {
             $userIdentifier = $this->requestStack->getSession()->getId();
         }
+
         if (empty($userIdentifier)) {
             $userIdentifier = 'anonymous';
         }

@@ -32,7 +32,12 @@ final class LogNotifierTest extends TestCase
 
     public function testNotifyMatchesRule(): void
     {
-        $rule = ['name' => 'test rule', 'levels' => ['error'], 'contains' => ['important'], 'channels' => ['chat/slack']];
+        $rule = [
+            'name' => 'test rule',
+            'levels' => ['error'],
+            'contains' => ['important'],
+            'channels' => ['chat/slack']
+        ];
         $config = $this->createConfigurationProvider(true, [$rule]);
 
         $notifier = $this->createMock(NotifierInterface::class);

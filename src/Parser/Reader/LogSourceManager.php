@@ -207,8 +207,9 @@ class LogSourceManager
         }
 
         foreach ($this->configurationProvider->sourceRemoteHosts as $hostConfig) {
+            $hostNodeName = $hostConfig->name . ' (Remote)';
             $hostNode = new LogViewerFolderStructure(
-                name: $hostConfig->name . ' (Remote)',
+                name: $hostNodeName,
                 path: '',
             );
 
@@ -257,7 +258,8 @@ class LogSourceManager
     private function createSource(string $path, ?string $host = null): LogViewerSource
     {
         $hostId = $host ?? 'local';
-        $hash = sha1($hostId . $path);
+        $hashSource = $hostId . $path;
+        $hash = sha1($hashSource);
         $id = substr($hash, 0, 12);
         $name = basename($path);
         $maxFileSize = $this->configurationProvider->sourceMaxFileSize;

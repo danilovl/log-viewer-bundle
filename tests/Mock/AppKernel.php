@@ -32,7 +32,7 @@ class AppKernel extends Kernel
     public function registerContainerConfiguration(LoaderInterface $loader): void
     {
         $loader->load(function (ContainerBuilder $container): void {
-            $container->loadFromExtension('framework', [
+            $frameworkConfig = [
                 'secret' => 'test_secret',
                 'test' => true,
                 'http_method_override' => false,
@@ -46,7 +46,9 @@ class AppKernel extends Kernel
                         ]
                     ]
                 ]
-            ]);
+            ];
+
+            $container->loadFromExtension('framework', $frameworkConfig);
 
             $container->loadFromExtension('danilovl_log_viewer', $this->bundleConfig);
         });

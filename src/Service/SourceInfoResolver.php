@@ -64,11 +64,13 @@ readonly class SourceInfoResolver
 
         if ($filePath !== '') {
             $size = 0;
+
             if ($host === null) {
                 $size = (int) @filesize($filePath);
             }
 
             $isEmpty = false;
+
             if ($host === null) {
                 $isEmpty = is_file($filePath) && $size === 0;
             }
@@ -87,6 +89,7 @@ readonly class SourceInfoResolver
             }
 
             $maxFileSize = $this->configurationProvider->sourceMaxFileSize;
+
             if ($host !== null) {
                 $hostConfig = $this->configurationProvider->findRemoteHost($host);
                 if ($hostConfig?->maxFileSize !== null) {
@@ -109,6 +112,7 @@ readonly class SourceInfoResolver
 
         if ($parserType === null && !$isEmpty && $host === null) {
             $error = 'couldNotDetect';
+
             if (!is_readable($filePath)) {
                 $error = 'fileNotReadable';
             }

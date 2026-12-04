@@ -9,8 +9,13 @@ readonly class FileContentReader
     /**
      * @return string[]
      */
-    public function readLines(string $filePath, int $page, int $limit, ?int $line = null, ?int $totalLines = null): array
-    {
+    public function readLines(
+        string $filePath,
+        int $page,
+        int $limit,
+        ?int $line = null,
+        ?int $totalLines = null
+    ): array {
         $lines = [];
         $startLine = $line ?? ($page - 1) * $limit;
         $totalLines ??= $this->getTotalLines($filePath);

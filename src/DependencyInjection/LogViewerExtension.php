@@ -35,7 +35,8 @@ final class LogViewerExtension extends Extension
         $configuration = new Configuration;
         $config = $this->processConfiguration($configuration, $configs);
 
-        $fileLocator = new FileLocator(__DIR__ . '/../Resources/config');
+        $configDirectory = __DIR__ . '/../Resources/config';
+        $fileLocator = new FileLocator($configDirectory);
         $loader = new YamlFileLoader($container, $fileLocator);
         $loader->load('services.yaml');
 
@@ -67,6 +68,7 @@ final class LogViewerExtension extends Extension
         $remoteHostsConfig = $sources['remote_hosts'];
 
         $remoteHosts = [];
+
         if (!empty($remoteHostsConfig)) {
             $remoteHosts = array_map(static fn (array $config): RemoteHost => RemoteHost::fromArray($config), $remoteHostsConfig);
         }

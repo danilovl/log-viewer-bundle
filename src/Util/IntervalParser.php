@@ -26,7 +26,8 @@ final class IntervalParser
             return max(1, $seconds);
         }
 
-        $seconds = strtotime('+' . $interval);
+        $relativeInterval = '+' . $interval;
+        $seconds = strtotime($relativeInterval);
         if ($seconds === false) {
             return 5;
         }

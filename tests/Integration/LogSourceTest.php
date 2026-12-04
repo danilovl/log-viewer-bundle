@@ -18,11 +18,13 @@ final class LogSourceTest extends KernelTest
     {
         $logDir = $this->getMockDir();
 
-        $this->bootKernel([
+        $kernelConfig = [
             'sources' => [
                 'dirs' => [$logDir]
             ]
-        ]);
+        ];
+
+        $this->bootKernel($kernelConfig);
 
         /** @var LogSourceManager $sourceManager */
         $sourceManager = $this->container->get(LogSourceManager::class);

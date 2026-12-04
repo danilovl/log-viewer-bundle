@@ -90,12 +90,15 @@ class GetFileContentActionTest extends TestCase
         );
 
         $this->sourceManager->method('getSourceById')->willReturn($source);
-        $this->logViewer->method('getFileContent')->willReturn([
+
+        $fileContent = [
             'lines' => ['line1', 'line2'],
             'page' => 1,
             'limit' => 2,
             'totalLines' => 3
-        ]);
+        ];
+
+        $this->logViewer->method('getFileContent')->willReturn($fileContent);
 
         $response = $this->action->__invoke('test', 1, 2);
         /** @var array<string, mixed> $data */
@@ -134,12 +137,15 @@ class GetFileContentActionTest extends TestCase
         );
 
         $this->sourceManager->method('getSourceById')->willReturn($source);
-        $this->logViewer->method('getFileContent')->willReturn([
+
+        $fileContent = [
             'lines' => ['line3', 'line4'],
             'page' => 2,
             'limit' => 2,
             'totalLines' => 5
-        ]);
+        ];
+
+        $this->logViewer->method('getFileContent')->willReturn($fileContent);
 
         $response = $this->action->__invoke('test', 1, 2, 2);
         /** @var array<string, mixed> $data */

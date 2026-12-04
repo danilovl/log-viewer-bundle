@@ -457,34 +457,40 @@ final class LogViewerTest extends TestCase
 
     public static function getStatsDataProvider(): Generator
     {
+        $firstStatsData = [
+            'total' => 100,
+            'size' => 5_000,
+            'levels' => ['INFO' => 80, 'ERROR' => 20],
+            'channels' => ['app' => 100],
+            'timeline' => ['2026-03-31' => 100],
+            'updatedAt' => '2026-03-31T20:45:00+00:00'
+        ];
+        $firstStats = LogViewerStats::fromArray($firstStatsData);
+
         yield [
             true,
             '/path/to/log',
             'monolog',
             LogViewerFilters::fromQueryParams(null, null, null),
-            LogViewerStats::fromArray([
-                'total' => 100,
-                'size' => 5_000,
-                'levels' => ['INFO' => 80, 'ERROR' => 20],
-                'channels' => ['app' => 100],
-                'timeline' => ['2026-03-31' => 100],
-                'updatedAt' => '2026-03-31T20:45:00+00:00'
-            ])
+            $firstStats
         ];
+
+        $secondStatsData = [
+            'total' => 50,
+            'size' => 2_000,
+            'levels' => ['DEBUG' => 50],
+            'channels' => ['db' => 50],
+            'timeline' => ['2026-03-31' => 50],
+            'updatedAt' => '2026-03-31T20:45:00+00:00'
+        ];
+        $secondStats = LogViewerStats::fromArray($secondStatsData);
 
         yield [
             false,
             '/path/to/log',
             'doctrine',
             LogViewerFilters::fromQueryParams(null, 'db', null),
-            LogViewerStats::fromArray([
-                'total' => 50,
-                'size' => 2_000,
-                'levels' => ['DEBUG' => 50],
-                'channels' => ['db' => 50],
-                'timeline' => ['2026-03-31' => 50],
-                'updatedAt' => '2026-03-31T20:45:00+00:00'
-            ])
+            $secondStats
         ];
     }
 

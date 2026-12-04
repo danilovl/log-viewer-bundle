@@ -6,6 +6,7 @@ use Danilovl\LogViewerBundle\Util\DateNormalizer;
 use DateTimeImmutable;
 use Generator;
 use Danilovl\LogViewerBundle\DTO\{
+    FileRange,
     LogEntry,
     LogViewerFilters,
     LogViewerStats
@@ -51,8 +52,11 @@ class LogFileReader
             // Local files: narrow the byte range by date filters / cursor (binary search).
             $startPos = 0;
             $endPos = null;
+
             if ($host === null) {
-                [$startPos, $endPos] = $this->narrowRange($handle, $filePath, $parserType, $filters, $normalizedCursor, $sortDir);
+                $range = $this->narrowRange($handle, $filePath, $parserType, $filters, $normalizedCursor, $sortDir);
+                $startPos = $range->start;
+                $endPos = $range->end;
             }
 
             if ($sortDir === 'desc') {
@@ -72,6 +76,7 @@ class LogFileReader
                 if ($line === '') {
                     continue;
                 }
+
                 if ($count >= $limit) {
                     break;
                 }
@@ -279,6 +284,7 @@ class LogFileReader
         $handle = $this->openFile($filePath, $host);
 
         $currentSize = 0;
+
         if ($host === null) {
             clearstatcache(true, $filePath);
             $currentSize = (int) filesize($filePath);
@@ -300,6 +306,7 @@ class LogFileReader
         }
 
         $newPosition = $lastPosition;
+
         if ($lastPosition > 0) {
             fseek($handle, $lastPosition);
         } else {
@@ -379,8 +386,13 @@ class LogFileReader
         return $entryTimestamp > $normalizedCursor;
     }
 
-    private function applyFilters(LogEntry $entry, LogViewerFilters $filters, ?string $normalizedCursor, string $sortDir, ?string $searchRegexPattern = null): bool
-    {
+    private function applyFilters(
+        LogEntry $entry,
+        LogViewerFilters $filters,
+        ?string $normalizedCursor,
+        string $sortDir,
+        ?string $searchRegexPattern = null
+    ): bool {
         $entryTimestamp = $this->entryTimestamp($entry);
         $isOutsideCursor = $normalizedCursor !== null && !$this->matchCursor($entry, $normalizedCursor, $sortDir);
 
@@ -439,10 +451,15 @@ class LogFileReader
      * out-of-order lines; every line is still checked by applyFilters().
      *
      * @param resource $handle
-     * @return array{0: int, 1: int|null}
      */
-    private function narrowRange($handle, string $filePath, ?string $parserType, ?LogViewerFilters $filters, ?string $normalizedCursor, string $sortDir): array
-    {
+    private function narrowRange(
+        $handle,
+        string $filePath,
+        ?string $parserType,
+        ?LogViewerFilters $filters,
+        ?string $normalizedCursor,
+        string $sortDir
+    ): FileRange {
         $lower = $filters?->dateFrom;
         $upper = $filters?->dateTo;
 
@@ -450,19 +467,20 @@ class LogFileReader
             if ($sortDir === 'asc' && ($lower === null || $normalizedCursor > $lower)) {
                 $lower = $normalizedCursor;
             }
+
             if ($sortDir === 'desc' && ($upper === null || $normalizedCursor < $upper)) {
                 $upper = $normalizedCursor;
             }
         }
 
         if ($lower === null && $upper === null) {
-            return [0, null];
+            return new FileRange(start: 0, end: null);
         }
 
         $stat = fstat($handle);
         $size = $stat !== false ? (int) $stat['size'] : 0;
         if ($size < 1_048_576) {
-            return [0, null];
+            return new FileRange(start: 0, end: null);
         }
 
         $start = 0;
@@ -479,7 +497,7 @@ class LogFileReader
             $end = $found < $size ? max($found, $start) : null;
         }
 
-        return [$start, $end];
+        return new FileRange(start: $start, end: $end);
     }
 
     private function shiftTimestamp(?string $timestamp, string $modifier): ?string
@@ -501,8 +519,14 @@ class LogFileReader
      *
      * @param resource $handle
      */
-    private function findLineOffset($handle, int $size, string $filePath, ?string $parserType, string $target, bool $strict): int
-    {
+    private function findLineOffset(
+        $handle,
+        int $size,
+        string $filePath,
+        ?string $parserType,
+        string $target,
+        bool $strict
+    ): int {
         $fallback = $strict ? $size : 0;
         $isBefore = static fn (string $ts): bool => $strict ? $ts <= $target : $ts < $target;
 
@@ -510,6 +534,7 @@ class LogFileReader
         // (null: no line in [pos, limit), []: no timestamps at all, e.g. a format without dates).
         $probe = function (int $pos, int $limit) use ($handle, $filePath, $parserType): ?array {
             fseek($handle, $pos);
+
             if ($pos > 0 && fgets($handle) === false) {
                 return null;
             }
@@ -542,6 +567,7 @@ class LogFileReader
             if ($result === []) {
                 return $fallback;
             }
+
             if ($result === null) {
                 $hi = $mid;
 
@@ -549,6 +575,7 @@ class LogFileReader
             }
 
             [$lineStart, $lineEnd, $ts] = $result;
+
             if ($isBefore($ts)) {
                 $lo = $lineEnd;
             } else {
@@ -568,6 +595,7 @@ class LogFileReader
 
                 continue;
             }
+
             if (!$isBefore($ts)) {
                 return $lineStart;
             }
@@ -763,6 +791,7 @@ class LogFileReader
             for ($i = $count - 1; $i >= 1; $i--) {
                 if ($skipFirst) {
                     $skipFirst = false;
+
                     if ($lines[$i] === '') {
                         continue;
                     }

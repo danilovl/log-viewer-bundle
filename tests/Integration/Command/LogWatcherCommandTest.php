@@ -29,7 +29,7 @@ class LogWatcherCommandTest extends KernelTest
         $this->logFile = $this->tempLogDir . '/test.log';
         file_put_contents($this->logFile, "Initial line\n");
 
-        $this->bootKernel([
+        $kernelConfig = [
             'sources' => [
                 'files' => [$this->logFile]
             ],
@@ -39,7 +39,9 @@ class LogWatcherCommandTest extends KernelTest
             'parser' => [
                 'default' => 'monolog'
             ]
-        ]);
+        ];
+
+        $this->bootKernel($kernelConfig);
 
         /** @var LogViewer $logViewer */
         $logViewer = $this->container->get(LogViewer::class);
@@ -55,6 +57,7 @@ class LogWatcherCommandTest extends KernelTest
         if (file_exists($this->logFile)) {
             unlink($this->logFile);
         }
+
         if (is_dir($this->tempLogDir)) {
             rmdir($this->tempLogDir);
         }

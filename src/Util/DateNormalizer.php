@@ -87,8 +87,12 @@ final class DateNormalizer
      * @param array<array-key, int> $timeline
      * @return array<array-key, int>
      */
-    public static function fillTimelineGaps(array $timeline, string $format, ?DateTimeImmutable $startRange = null, ?DateTimeImmutable $endRange = null): array
-    {
+    public static function fillTimelineGaps(
+        array $timeline,
+        string $format,
+        ?DateTimeImmutable $startRange = null,
+        ?DateTimeImmutable $endRange = null
+    ): array {
         if (empty($timeline) && $startRange === null && $endRange === null) {
             return [];
         }

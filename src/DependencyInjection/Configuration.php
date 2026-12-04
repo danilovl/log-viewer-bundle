@@ -45,6 +45,7 @@ final class Configuration implements ConfigurationInterface
     private function getParserNode(): ArrayNodeDefinition
     {
         $node = new TreeBuilder('parser')->getRootNode();
+        $goBinaryPath = dirname(__DIR__, 2) . '/bin/dist/go-parser';
 
         $node
             ->addDefaultsIfNotSet()
@@ -66,7 +67,7 @@ final class Configuration implements ConfigurationInterface
                 ->end()
                 ->scalarNode('go_binary_path')
                     ->info('Path to the Go parser binary.')
-                    ->defaultValue(dirname(__DIR__, 2) . '/bin/dist/go-parser')
+                    ->defaultValue($goBinaryPath)
                     ->validate()
                         ->always(static function ($v) {
                             return is_string($v) ? trim($v) : $v;
@@ -215,13 +216,41 @@ final class Configuration implements ConfigurationInterface
                         ->end()
                     ->end()
                     ->defaultValue([
-                        ['name' => 'ChatGPT', 'url' => 'https://chatgpt.com/?q=', 'has_prompt' => true],
-                        ['name' => 'Perplexity', 'url' => 'https://www.perplexity.ai/search?q=', 'has_prompt' => true],
-                        ['name' => 'DeepAI', 'url' => 'https://deepai.org/chat?q=', 'has_prompt' => true],
-                        ['name' => 'Grok', 'url' => 'https://grok.com/?q=', 'has_prompt' => true],
-                        ['name' => 'Gemini', 'url' => 'https://gemini.google.com/app', 'has_prompt' => false],
-                        ['name' => 'Copilot', 'url' => 'https://www.bing.com/chat', 'has_prompt' => false],
-                        ['name' => 'Claude', 'url' => 'https://claude.ai/l', 'has_prompt' => false]
+                        [
+                            'name' => 'ChatGPT',
+                            'url' => 'https://chatgpt.com/?q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'Perplexity',
+                            'url' => 'https://www.perplexity.ai/search?q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'DeepAI',
+                            'url' => 'https://deepai.org/chat?q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'Grok',
+                            'url' => 'https://grok.com/?q=',
+                            'has_prompt' => true
+                        ],
+                        [
+                            'name' => 'Gemini',
+                            'url' => 'https://gemini.google.com/app',
+                            'has_prompt' => false
+                        ],
+                        [
+                            'name' => 'Copilot',
+                            'url' => 'https://www.bing.com/chat',
+                            'has_prompt' => false
+                        ],
+                        [
+                            'name' => 'Claude',
+                            'url' => 'https://claude.ai/l',
+                            'has_prompt' => false
+                        ]
                     ])
                 ->end()
             ->end();
@@ -301,8 +330,12 @@ final class Configuration implements ConfigurationInterface
     /**
      * @param string[] $dirsDefault
      */
-    private function getSourcesNode(string $name, string $info, array $dirsDefault = [], bool $isRoot = false): ArrayNodeDefinition
-    {
+    private function getSourcesNode(
+        string $name,
+        string $info,
+        array $dirsDefault = [],
+        bool $isRoot = false
+    ): ArrayNodeDefinition {
         $node = new TreeBuilder($name)->getRootNode();
 
         $node

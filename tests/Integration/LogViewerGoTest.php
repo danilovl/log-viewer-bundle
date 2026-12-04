@@ -20,7 +20,7 @@ final class LogViewerGoTest extends KernelTest
         $logDir = $this->getMockDir();
         $goBinaryPath = $this->getGoBinaryPath();
 
-        $this->bootKernel([
+        $kernelConfig = [
             'sources' => [
                 'dirs' => [$logDir]
             ],
@@ -28,7 +28,9 @@ final class LogViewerGoTest extends KernelTest
                 'go_enabled' => true,
                 'go_binary_path' => $goBinaryPath
             ]
-        ]);
+        ];
+
+        $this->bootKernel($kernelConfig);
 
         /** @var LogViewer $viewer */
         $viewer = $this->container->get(LogViewer::class);

@@ -18,11 +18,13 @@ final class LogViewerTest extends KernelTest
     {
         $logDir = $this->getMockDir();
 
-        $this->bootKernel([
+        $kernelConfig = [
             'sources' => [
                 'dirs' => [$logDir]
             ]
-        ]);
+        ];
+
+        $this->bootKernel($kernelConfig);
 
         /** @var LogViewer $viewer */
         $viewer = $this->container->get(LogViewer::class);
