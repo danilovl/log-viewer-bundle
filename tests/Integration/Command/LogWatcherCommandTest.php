@@ -8,7 +8,7 @@ use Danilovl\LogViewerBundle\Command\LogWatcherCommand;
 use Danilovl\LogViewerBundle\Event\LogWatcherBeforeNotifyEvent;
 use Danilovl\LogViewerBundle\Tests\Mock\KernelTest;
 use Symfony\Component\Console\Output\BufferedOutput;
-use Symfony\Component\EventDispatcher\EventDispatcherInterface;
+use Symfony\Component\EventDispatcher\EventDispatcher;
 use ReflectionClass;
 
 class LogWatcherCommandTest extends KernelTest
@@ -78,9 +78,7 @@ class LogWatcherCommandTest extends KernelTest
 
     public function testCommandCancelNotify(): void
     {
-        /** @var EventDispatcherInterface $eventDispatcher */
-        $eventDispatcher = $this->container->get(EventDispatcherInterface::class);
-
+        $eventDispatcher = new EventDispatcher;
         $eventDispatcher->addListener(LogWatcherBeforeNotifyEvent::class, static function (LogWatcherBeforeNotifyEvent $event): void {
             $event->stopPropagation();
         });
@@ -88,8 +86,7 @@ class LogWatcherCommandTest extends KernelTest
         $output = new BufferedOutput;
         file_put_contents($this->logFile, "Initial line\nNew log line for cancel test\n");
 
-        /** @var LogWatcherCommand $command */
-        $command = $this->container->get(LogWatcherCommand::class);
+        $command = new LogWatcherCommand($this->logViewer, $this->logNotifier, $eventDispatcher);
 
         $command($output, interval: 0, limit: 100, limitTime: 1);
 
@@ -99,8 +96,7 @@ class LogWatcherCommandTest extends KernelTest
 
     public function testCommandUniqueUserIdentifier(): void
     {
-        /** @var EventDispatcherInterface $eventDispatcher */
-        $eventDispatcher = $this->container->get(EventDispatcherInterface::class);
+        $eventDispatcher = new EventDispatcher;
 
         $command1 = $this->container->get(LogWatcherCommand::class);
         $command2 = new LogWatcherCommand($this->logViewer, $this->logNotifier, $eventDispatcher);
