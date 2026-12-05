@@ -13,8 +13,15 @@ use Danilovl\LogViewerBundle\Parser\Reader\{
     RemoteLogReader,
     LogSourceManager
 };
+use Danilovl\LogViewerBundle\Scheduler\{
+    AutoClearLogMessageHandler,
+    AutoClearScheduleProvider
+};
 use Danilovl\LogViewerBundle\Service\ConfigurationProvider;
+use Cron\CronExpression;
+use LogicException;
 use Symfony\Component\Cache\Adapter\FilesystemTagAwareAdapter;
+use Symfony\Component\Scheduler\ScheduleProviderInterface;
 use Symfony\Component\Config\FileLocator;
 use Symfony\Component\DependencyInjection\Argument\TaggedIteratorArgument;
 use Symfony\Component\DependencyInjection\{
@@ -113,6 +120,78 @@ final class LogViewerExtension extends Extension
         $container
             ->getDefinition(LogViewer::class)
             ->setArgument('$cache', new Reference($cacheId));
+
+        /** @var array{enabled: bool, cron: string|null} $autoClear */
+        $autoClear = $config['auto_clear'];
+        $this->registerAutoClearScheduler($autoClear, $container);
+    }
+
+    /**
+     * @param array{enabled: bool, cron: string|null} $autoClear
+     */
+    private function registerAutoClearScheduler(array $autoClear, ContainerBuilder $container): void
+    {
+        if (!$autoClear['enabled']) {
+            return;
+        }
+
+        $isSchedulerInstalled = interface_exists(ScheduleProviderInterface::class);
+        if (!$isSchedulerInstalled) {
+            throw new LogicException('Log viewer auto clear requires symfony/scheduler. Run "composer require symfony/scheduler".');
+        }
+
+        $isCronInstalled = class_exists(CronExpression::class);
+        if ($autoClear['cron'] !== null && !$isCronInstalled) {
+            throw new LogicException('Log viewer auto clear "cron" option requires dragonmantank/cron-expression. Run "composer require dragonmantank/cron-expression".');
+        }
+
+        $container
+            ->register(AutoClearScheduleProvider::class, AutoClearScheduleProvider::class)
+            ->setAutowired(true)
+            ->setAutoconfigured(true);
+
+        $container
+            ->register(AutoClearLogMessageHandler::class, AutoClearLogMessageHandler::class)
+            ->setAutowired(true)
+            ->setAutoconfigured(true);
+    }
+
+    /**
+     * @param array{
+     *     mode: string,
+     *     rules: array<int, array{
+     *         name: string,
+     *         mode: string|null,
+     *         dirs: string[],
+     *         files: string[],
+     *         patterns: string[],
+     *         ignore: string[],
+     *         max_file_size: int|null,
+     *         max_total_size: int|null,
+     *         keep_size: int|null
+     *     }>
+     * } $autoClear
+     * @return array<int, array{
+     *     name: string,
+     *     mode: string,
+     *     dirs: string[],
+     *     files: string[],
+     *     patterns: string[],
+     *     ignore: string[],
+     *     max_file_size: int|null,
+     *     max_total_size: int|null,
+     *     keep_size: int|null
+     * }>
+     */
+    private function getAutoClearRules(array $autoClear): array
+    {
+        $defaultMode = $autoClear['mode'];
+
+        return array_map(static function (array $rule) use ($defaultMode): array {
+            $rule['mode'] ??= $defaultMode;
+
+            return $rule;
+        }, $autoClear['rules']);
     }
 
     public function getAlias(): string
@@ -154,6 +233,27 @@ final class LogViewerExtension extends Extension
             ];
         }, $notifier['rules']);
 
+        /** @var array{
+         *     enabled: bool,
+         *     frequency: string,
+         *     cron: string|null,
+         *     mode: string,
+         *     rules: array<int, array{
+         *         name: string,
+         *         mode: string|null,
+         *         dirs: string[],
+         *         files: string[],
+         *         patterns: string[],
+         *         ignore: string[],
+         *         max_file_size: int|null,
+         *         max_total_size: int|null,
+         *         keep_size: int|null
+         *     }>
+         * } $autoClear
+         */
+        $autoClear = $config['auto_clear'];
+        $autoClearRules = $this->getAutoClearRules($autoClear);
+
         /** @var string $cacheStatisticInterval */
         $cacheStatisticInterval = $cache['statistic_interval'];
         /** @var string $dashboardPageAutoRefreshInterval */
@@ -194,7 +294,11 @@ final class LogViewerExtension extends Extension
             '$encoreBuildName' => $config['encore_build_name'],
             '$sourceRemoteHosts' => $remoteHosts,
             '$notifierEnabled' => $notifier['enabled'],
-            '$notifierRules' => $notifierRules
+            '$notifierRules' => $notifierRules,
+            '$autoClearEnabled' => $autoClear['enabled'],
+            '$autoClearFrequency' => $autoClear['frequency'],
+            '$autoClearCron' => $autoClear['cron'],
+            '$autoClearRules' => $autoClearRules
         ];
     }
 }

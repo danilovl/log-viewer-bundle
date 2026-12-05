@@ -8,6 +8,8 @@ services:
     exclude:
       - '../../DependencyInjection'
       - '../../DTO'
+      - '../../Enum'
+      - '../../Scheduler'
       - '../../LogViewerBundle.php'
       - '../../Service/ConfigurationProvider.php'
 

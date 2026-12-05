@@ -35,6 +35,7 @@ It supports log reading through standard PHP methods as well as a high-performan
 - **REST API**: Full-featured API for integration and custom dashboard development.
 - **Log Notifications**: Real-time notifications for log entries matching specific rules via Symfony Notifier.
 - **File Management**: Ability to download and delete log files directly from the dashboard.
+- **Log Auto Clear**: Automatically clear or trim log files that exceed size limits, on a Symfony Scheduler schedule or via a console command (see [Log Auto Clear](#log-auto-clear)).
 - **Ignore Files**: Flexible exclusion of specific log files or directories.
 
 ## Screenshots
@@ -226,6 +227,36 @@ danilovl_log_viewer:
               # Notifier channels (default: [])
               # Available channels: chat/slack, chat/telegram, email
               channels: ['chat/slack']
+
+    # Log auto clear settings (see "Log Auto Clear" section)
+    auto_clear:
+        # Register the Symfony Scheduler schedule "log_viewer_auto_clear" (default: false)
+        enabled: false
+        # How often to check log files (default: '1 hour')
+        frequency: '1 hour'
+        # Cron expression, overrides "frequency" (default: null)
+        cron: null
+        # Default mode for rules: "full" or "trim" (default: 'trim')
+        mode: 'trim'
+        # Cleanup rules (default: [])
+        rules:
+            - name: 'symfony'
+              # Mode for this rule, null = default mode (default: null)
+              mode: null
+              # Directories to check recursively (default: [])
+              dirs: ['%kernel.logs_dir%']
+              # Individual files to check (default: [])
+              files: []
+              # File name patterns for dirs (default: ['*.log'])
+              patterns: ['*.log']
+              # Files or directories to skip (default: [])
+              ignore: []
+              # Max size of a single file: bytes or "500K", "100M", "1G" (default: null)
+              max_file_size: '100M'
+              # Max total size of all files in the rule (default: null)
+              max_total_size: '500M'
+              # Trim mode: newest content to keep, defaults to max_file_size (default: null)
+              keep_size: '50M'
 ```
 
 ### 2. Real-world Configuration Example
@@ -310,6 +341,73 @@ php bin/console danilovl:log-viewer:watch --interval=5 --limit=100
 - `--limit` (`-l`): Maximum number of new entries to process per file in each poll (default: 100).
 
 The watcher uses the `symfony/notifier` component. Make sure you have configured your [Notifier transports](https://symfony.com/doc/current/notifier.html) in your Symfony application.
+
+## Log Auto Clear
+
+Automatically frees disk space when log files grow beyond configured limits. Each rule checks its own set of directories and/or individual files, so you can apply different limits to different logs.
+
+Two modes are available (globally via `auto_clear.mode` or per rule via `mode`):
+
+- **`full`** – the whole file is cleared (truncated to 0 bytes).
+- **`trim`** – only the oldest content exceeding the limit is removed; the newest lines stay available. The cut is always aligned to the start of a line. The file is rewritten in place (same inode), so running processes such as Monolog keep writing to it.
+
+Two limits are available per rule (at least one is required):
+
+- **`max_file_size`** – a single file larger than this is cleared (`full`) or trimmed down to `keep_size` (`trim`, defaults to `max_file_size`). Setting `keep_size` lower than `max_file_size` avoids trimming the same file on every check.
+- **`max_total_size`** – if all files of the rule together exceed this, the files are processed from the oldest modified to the newest: `full` clears whole files, `trim` removes only as many of the oldest bytes as needed.
+
+```yaml
+danilovl_log_viewer:
+    auto_clear:
+        enabled: true
+        frequency: '30 minutes'
+        mode: trim
+        rules:
+            - name: 'symfony'
+              dirs: ['%kernel.logs_dir%']
+              ignore: ['security.log']
+              max_file_size: '100M'
+              keep_size: '50M'
+            - name: 'nginx'
+              mode: full
+              dirs: ['/var/log/nginx']
+              patterns: ['*.log', 'access.log.*']
+              max_total_size: '1G'
+            - name: 'worker'
+              files: ['%kernel.logs_dir%/worker.log']
+              max_file_size: '20M'
+```
+
+### Scheduler
+
+With `enabled: true` the bundle registers the schedule `log_viewer_auto_clear` (requires `composer require symfony/scheduler symfony/messenger`). Run its worker:
+
+```bash
+php bin/console messenger:consume scheduler_log_viewer_auto_clear
+```
+
+To use a cron expression instead of `frequency`, set `cron: '0 */6 * * *'` (requires `composer require dragonmantank/cron-expression`).
+
+You can also add the message to your own schedule instead of enabling the bundle schedule:
+
+```php
+use Danilovl\LogViewerBundle\Scheduler\AutoClearLogMessage;
+
+$schedule->add(RecurringMessage::every('1 hour', new AutoClearLogMessage));
+```
+
+In this case, register `Danilovl\LogViewerBundle\Scheduler\AutoClearLogMessageHandler` as a service yourself, because the bundle only registers it when `enabled: true`.
+
+### Console command
+
+The rules can be run manually or from system cron without the scheduler:
+
+```bash
+php bin/console danilovl:log-viewer:auto-clear --dry-run
+php bin/console danilovl:log-viewer:auto-clear
+```
+
+- `--dry-run`: Show which files would be cleared and their estimated size without modifying them.
 
 ### Configuring Notifier Channels
 
@@ -585,6 +683,12 @@ Dispatched before downloading or deleting a log file.
   - `Danilovl\LogViewerBundle\Event\LogViewerDownloadEvent`
   - `Danilovl\LogViewerBundle\Event\LogViewerDeleteEvent`
 - **Use case**: Stop the propagation of the event to block the action based on custom security rules.
+
+### 4. LogViewerAutoClearEvent
+Dispatched before a file is cleared or trimmed by auto clear.
+- **Event Class**: `Danilovl\LogViewerBundle\Event\LogViewerAutoClearEvent`
+- **Properties**: `rule`, `path`, `reason` (`max_file_size` or `max_total_size`), `size`, `bytesToRemove`.
+- **Use case**: Stop the propagation to skip a file (e.g., archive it first or protect it during an incident).
 
 Example of an Event Subscriber:
 ```php

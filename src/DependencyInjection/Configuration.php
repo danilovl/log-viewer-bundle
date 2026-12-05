@@ -2,8 +2,13 @@
 
 namespace Danilovl\LogViewerBundle\DependencyInjection;
 
+use Danilovl\LogViewerBundle\Enum\AutoClearModeEnum;
+use Danilovl\LogViewerBundle\Util\SizeParser;
+use InvalidArgumentException;
 use Symfony\Component\Config\Definition\Builder\{
     ArrayNodeDefinition,
+    NodeDefinition,
+    ScalarNodeDefinition,
     TreeBuilder
 };
 use Symfony\Component\Config\Definition\ConfigurationInterface;
@@ -11,6 +16,8 @@ use Symfony\Component\Config\Definition\ConfigurationInterface;
 final class Configuration implements ConfigurationInterface
 {
     public const string ALIAS = 'danilovl_log_viewer';
+
+    public const string AUTO_CLEAR_SCHEDULE_NAME = 'log_viewer_auto_clear';
 
     public const array LEVELS = ['emergency', 'alert', 'critical', 'error', 'warning', 'notice', 'info', 'debug'];
 
@@ -29,6 +36,7 @@ final class Configuration implements ConfigurationInterface
                 ->append($this->getLogPageNode())
                 ->append($this->getAiNode())
                 ->append($this->getNotifierNode())
+                ->append($this->getAutoClearNode())
                 ->scalarNode('api_prefix')
                     ->info('Custom API prefix for bundle routes.')
                     ->defaultValue('/danilovl/log-viewer/api')
@@ -302,6 +310,123 @@ final class Configuration implements ConfigurationInterface
                         ->end()
                     ->end()
                 ->end()
+            ->end();
+
+        return $node;
+    }
+
+    private function getAutoClearNode(): ArrayNodeDefinition
+    {
+        $node = new TreeBuilder('auto_clear')->getRootNode();
+        $modes = array_column(AutoClearModeEnum::cases(), 'value');
+        $enabledInfo = sprintf('Register a Symfony Scheduler schedule "%s" (requires symfony/scheduler).', self::AUTO_CLEAR_SCHEDULE_NAME);
+
+        $node
+            ->info('Automatic cleanup of log files that exceed size limits.')
+            ->addDefaultsIfNotSet()
+            ->children()
+                ->booleanNode('enabled')
+                    ->info($enabledInfo)
+                    ->defaultFalse()
+                ->end()
+                ->scalarNode('frequency')
+                    ->info('How often to check log files (e.g., "30 minutes", "1 hour", "1 day").')
+                    ->defaultValue('1 hour')
+                    ->cannotBeEmpty()
+                ->end()
+                ->scalarNode('cron')
+                    ->info('Cron expression for checks. Overrides "frequency" (requires dragonmantank/cron-expression).')
+                    ->example('0 */6 * * *')
+                    ->defaultNull()
+                ->end()
+                ->enumNode('mode')
+                    ->info('Default mode: "full" clears the whole file, "trim" removes only the oldest lines exceeding the limit.')
+                    ->values($modes)
+                    ->defaultValue(AutoClearModeEnum::Trim->value)
+                ->end()
+                ->arrayNode('rules')
+                    ->info('Cleanup rules. Each rule checks its own dirs and files.')
+                    ->arrayPrototype()
+                        ->children()
+                            ->scalarNode('name')
+                                ->info('Rule name.')
+                                ->isRequired()
+                                ->cannotBeEmpty()
+                            ->end()
+                            ->enumNode('mode')
+                                ->info('Mode for this rule. If null, the default mode is used.')
+                                ->values($modes)
+                                ->defaultNull()
+                            ->end()
+                            ->arrayNode('dirs')
+                                ->info('Directories to check (recursive).')
+                                ->scalarPrototype()->end()
+                                ->defaultValue([])
+                            ->end()
+                            ->arrayNode('files')
+                                ->info('Individual files to check.')
+                                ->scalarPrototype()->end()
+                                ->defaultValue([])
+                            ->end()
+                            ->arrayNode('patterns')
+                                ->info('File name patterns for dirs (glob or regex).')
+                                ->scalarPrototype()->end()
+                                ->defaultValue(['*.log'])
+                            ->end()
+                            ->arrayNode('ignore')
+                                ->info('Files or directories to skip (filename, full path or directory path).')
+                                ->scalarPrototype()->end()
+                                ->defaultValue([])
+                            ->end()
+                            ->append($this->getSizeNode('max_file_size', 'Max size of a single file (e.g., 52428800, "50M", "1G").'))
+                            ->append($this->getSizeNode('max_total_size', 'Max total size of all files in the rule. Oldest files are cleared first.'))
+                            ->append($this->getSizeNode('keep_size', 'Trim mode: how much of the newest content to keep when a file exceeds max_file_size. Defaults to max_file_size.'))
+                        ->end()
+                        ->validate()
+                            ->ifTrue(static function (array $v): bool {
+                                return empty($v['dirs']) && empty($v['files']);
+                            })
+                            ->thenInvalid('Auto clear rule must define at least one of "dirs" or "files".')
+                        ->end()
+                        ->validate()
+                            ->ifTrue(static function (array $v): bool {
+                                return $v['max_file_size'] === null && $v['max_total_size'] === null;
+                            })
+                            ->thenInvalid('Auto clear rule must define "max_file_size" or "max_total_size".')
+                        ->end()
+                        ->validate()
+                            ->ifTrue(static function (array $v): bool {
+                                return $v['keep_size'] !== null && ($v['max_file_size'] === null || $v['keep_size'] > $v['max_file_size']);
+                            })
+                            ->thenInvalid('Auto clear rule "keep_size" requires "max_file_size" and must not exceed it.')
+                        ->end()
+                    ->end()
+                    ->defaultValue([])
+                ->end()
+            ->end();
+
+        return $node;
+    }
+
+    private function getSizeNode(string $name, string $info): NodeDefinition
+    {
+        $node = new ScalarNodeDefinition($name);
+
+        $node
+            ->info($info)
+            ->defaultNull()
+            ->validate()
+                ->always(static function (mixed $v): ?int {
+                    if ($v === null) {
+                        return null;
+                    }
+
+                    if (!is_int($v) && !is_string($v)) {
+                        throw new InvalidArgumentException('Size must be an integer or a string like "100M".');
+                    }
+
+                    return SizeParser::parse($v);
+                })
             ->end();
 
         return $node;

@@ -3,6 +3,7 @@
 namespace Danilovl\LogViewerBundle\Service;
 
 use Danilovl\LogViewerBundle\DTO\{
+    AutoClearRule,
     RemoteHost,
     NotifierRule
 };
@@ -18,6 +19,17 @@ final readonly class ConfigurationProvider
      * @param string[] $aiButtonLevels
      * @param array<int, array{name: string, url: string, has_prompt: bool}> $aiChats
      * @param array<int, array{name: string, levels: string[], contains: string[], channels: string[]}> $notifierRules
+     * @param array<int, array{
+     *     name: string,
+     *     mode: string,
+     *     dirs: string[],
+     *     files: string[],
+     *     patterns: string[],
+     *     ignore: string[],
+     *     max_file_size: int|null,
+     *     max_total_size: int|null,
+     *     keep_size: int|null
+     * }> $autoClearRules
      */
     public function __construct(
         public array $sourceDirs,
@@ -51,7 +63,19 @@ final readonly class ConfigurationProvider
         public array $sourceRemoteHosts,
         public bool $notifierEnabled,
         public array $notifierRules,
+        public bool $autoClearEnabled = false,
+        public string $autoClearFrequency = '1 hour',
+        public ?string $autoClearCron = null,
+        public array $autoClearRules = [],
     ) {}
+
+    /**
+     * @return AutoClearRule[]
+     */
+    public function getAutoClearRules(): array
+    {
+        return array_map(static fn (array $rule): AutoClearRule => AutoClearRule::fromArray($rule), $this->autoClearRules);
+    }
 
     /**
      * @return NotifierRule[]
