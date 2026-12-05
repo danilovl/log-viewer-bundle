@@ -270,18 +270,22 @@ export async function fetchLogEntriesCount(
 }
 
 export interface LiveWarning {
-  code: 'cache_not_writable' | 'source_failed'
+  code: 'source_not_readable' | 'source_failed'
   sourceId: string | null
   sourceName: string | null
   message: string
 }
 
+export type LivePositions = Record<string, number>
+
 export async function fetchNewLogEntries(
   levels?: string[],
   sourceIds?: string[],
+  positions?: LivePositions | null,
 ): Promise<{
   entries: LogEntry[]
   count: number
+  positions: LivePositions
   warnings: LiveWarning[]
   duration: number
   calculatedAt: string
@@ -294,12 +298,16 @@ export async function fetchNewLogEntries(
   if (sourceIds && sourceIds.length > 0) {
     params.sourceIds = sourceIds.join(',')
   }
+  if (positions) {
+    params.positions = JSON.stringify(positions)
+  }
 
   const response = await axios.get(`${apiPrefix}/entries/new`, { params })
   const duration = Math.round(performance.now() - startTime)
 
   return {
     ...response.data,
+    positions: response.data.positions ?? {},
     warnings: response.data.warnings ?? [],
     duration,
   }

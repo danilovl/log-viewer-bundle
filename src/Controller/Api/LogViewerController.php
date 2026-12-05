@@ -99,9 +99,11 @@ readonly class LogViewerController
         #[MapQueryParameter]
         ?string $levels = null,
         #[MapQueryParameter]
-        ?string $sourceIds = null
+        ?string $sourceIds = null,
+        #[MapQueryParameter]
+        ?string $positions = null
     ): JsonResponse {
-        return $this->getEntriesNewAction->__invoke($levels, $sourceIds);
+        return $this->getEntriesNewAction->__invoke($levels, $sourceIds, $positions);
     }
 
     #[Route(

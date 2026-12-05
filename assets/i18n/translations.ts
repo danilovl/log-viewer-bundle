@@ -113,8 +113,7 @@ export interface TranslationMessages {
   liveUpdate: string
   notifications: string
   dismiss: string
-  liveCacheNotWritableTitle: string
-  liveCacheNotWritable: string
+  liveSourceNotReadableTitle: string
   liveSourceFailedTitle: string
   liveRequestFailedTitle: string
   live: string
@@ -277,9 +276,7 @@ const en: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -438,9 +435,7 @@ const zh: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -600,9 +595,7 @@ const hi: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -764,9 +757,7 @@ const es: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -929,9 +920,7 @@ const fr: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -1091,9 +1080,7 @@ const ar: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -1255,9 +1242,7 @@ const pt: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -1418,9 +1403,7 @@ const ru: TranslationMessages = {
   liveUpdate: 'Живое обновление',
   notifications: 'Уведомления',
   dismiss: 'Скрыть',
-  liveCacheNotWritableTitle: 'Live-обновления не работают',
-  liveCacheNotWritable:
-    'Веб-сервер не может записать в директорию кэша log viewer (var/cache/<env>/danilovl_log_viewer), поэтому новые записи не отслеживаются. Проверьте владельца и права директории.',
+  liveSourceNotReadableTitle: 'Нет доступа к {name}',
   liveSourceFailedTitle: 'Не удалось прочитать {name}',
   liveRequestFailedTitle: 'Ошибка запроса Live',
   live: 'В эфире',
@@ -1580,9 +1563,7 @@ const ja: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',
@@ -1745,9 +1726,7 @@ const de: TranslationMessages = {
   liveUpdate: 'Live log stream',
   notifications: 'Notifications',
   dismiss: 'Dismiss',
-  liveCacheNotWritableTitle: 'Live updates are not working',
-  liveCacheNotWritable:
-    'The web server cannot write to the log viewer cache directory (var/cache/<env>/danilovl_log_viewer), so new entries cannot be tracked. Check the directory owner and permissions.',
+  liveSourceNotReadableTitle: 'Cannot read {name}',
   liveSourceFailedTitle: 'Failed to read {name}',
   liveRequestFailedTitle: 'Live request failed',
   live: 'Live',

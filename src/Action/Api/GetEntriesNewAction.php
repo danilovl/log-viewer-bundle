@@ -10,28 +10,30 @@ use Danilovl\LogViewerBundle\Parser\Reader\{
     LogViewer,
     LogSourceManager
 };
-use Symfony\Component\HttpFoundation\{
-    JsonResponse,
-    RequestStack
-};
-use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Exception;
 
 readonly class GetEntriesNewAction
 {
-    public const string WARNING_CACHE_NOT_WRITABLE = 'cache_not_writable';
+    public const string WARNING_SOURCE_NOT_READABLE = 'source_not_readable';
 
     public const string WARNING_SOURCE_FAILED = 'source_failed';
 
     public function __construct(
         private LogViewer $logViewer,
-        private LogSourceManager $logSourceManager,
-        private RequestStack $requestStack,
-        private ?TokenStorageInterface $tokenStorage = null
+        private LogSourceManager $logSourceManager
     ) {}
 
-    public function __invoke(?string $levels = null, ?string $sourceIds = null): JsonResponse
-    {
+    /**
+     * Watcher positions are kept by the client: it sends back the "positions" map
+     * returned by the previous call. Without it the call only records the current
+     * end of every source, so nothing is stored on the server.
+     */
+    public function __invoke(
+        ?string $levels = null,
+        ?string $sourceIds = null,
+        ?string $positions = null
+    ): JsonResponse {
         /** @var list<LogViewerSource> $sources */
         $sources = $this->logSourceManager->getAllSources();
 
@@ -40,66 +42,38 @@ readonly class GetEntriesNewAction
             $sources = array_filter($sources, static fn (LogViewerSource $source): bool => in_array($source->id, $allowedIds, true));
         }
 
-        $userIdentifier = $this->tokenStorage?->getToken()?->getUser()?->getUserIdentifier();
-        if (empty($userIdentifier)) {
-            $userIdentifier = $this->requestStack->getSession()->getId();
-        }
+        $lastPositions = $this->decodePositions($positions);
+        $isInitial = $lastPositions === null;
 
-        if (empty($userIdentifier)) {
-            $userIdentifier = 'anonymous';
-        }
-
-        $lastPositions = $this->logViewer->loadWatcherPositions($userIdentifier);
-        if (empty($lastPositions)) {
-            $lastPositions = [];
-            foreach ($sources as $source) {
-                if (!$source->isValid || $source->isEmpty) {
-                    continue;
-                }
-                $id = $source->id;
-                $lastPositions[$id] = (int) $source->size;
-            }
-            $isSaved = $this->logViewer->saveWatcherPositions($lastPositions, $userIdentifier);
-            $warnings = $isSaved ? [] : [$this->createCacheWarning()];
-
-            return new JsonResponse([
-                'entries' => [],
-                'count' => 0,
-                'warnings' => $warnings,
-                'calculatedAt' => date('Y-m-d H:i:s')
-            ]);
-        }
+        $filters = $this->createFilters($levels);
 
         $allEntries = [];
         $warnings = [];
-        $positions = $lastPositions;
+        $newPositions = [];
 
         foreach ($sources as $source) {
-            if (!$source->isValid || $source->isEmpty) {
+            $id = $source->id;
+
+            if ($source->host === null && is_file($source->path) && !$source->isReadable) {
+                $warnings[] = $this->createNotReadableWarning($source);
+
                 continue;
             }
 
-            if ($levels !== null) {
-                $currentLevels = explode(',', $levels);
-                $currentLevels = array_map(static function (string $level): string {
-                    return mb_strtoupper($level);
-                }, $currentLevels);
-            } else {
-                $currentLevels = null;
+            if (!$source->isValid) {
+                continue;
             }
 
-            $logViewerFilters = LogViewerFilters::fromQueryParams(
-                level: null,
-                channel: null,
-                search: null,
-                levels: $currentLevels
-            );
-            $id = $source->id;
+            if ($isInitial || !array_key_exists($id, $lastPositions)) {
+                $newPositions[$id] = $source->size;
 
-            $lastPosition = $lastPositions[$id] ?? 0;
-            if ($lastPosition === 0) {
-                $id = $source->id;
-                $positions[$id] = (int) $source->size;
+                continue;
+            }
+
+            $lastPosition = $lastPositions[$id];
+
+            if ($source->isEmpty) {
+                $newPositions[$id] = 0;
 
                 continue;
             }
@@ -109,29 +83,25 @@ readonly class GetEntriesNewAction
                     filePath: $source->path,
                     parserType: $source->parserType,
                     lastPosition: $lastPosition,
-                    filters: $logViewerFilters,
+                    filters: $filters,
                     host: $source->host
                 );
-                $id = $source->id;
 
-                $positions[$id] = $result['position'];
+                $newPositions[$id] = $result['position'];
 
                 foreach ($result['entries'] as $entry) {
-                    $allEntries[] = $entry->withSourceId($source->id);
+                    $allEntries[] = $entry->withSourceId($id);
                 }
             } catch (Exception $exception) {
+                $newPositions[$id] = $lastPosition;
+
                 $warnings[] = [
                     'code' => self::WARNING_SOURCE_FAILED,
-                    'sourceId' => $source->id,
+                    'sourceId' => $id,
                     'sourceName' => $source->name,
                     'message' => $exception->getMessage()
                 ];
             }
-        }
-
-        $isSaved = $this->logViewer->saveWatcherPositions($positions, $userIdentifier);
-        if (!$isSaved) {
-            $warnings[] = $this->createCacheWarning();
         }
 
         usort($allEntries, static function ($a, $b): int {
@@ -141,21 +111,70 @@ readonly class GetEntriesNewAction
         return new JsonResponse([
             'entries' => $allEntries,
             'count' => count($allEntries),
+            'positions' => (object) $newPositions,
             'warnings' => $warnings,
             'calculatedAt' => date('Y-m-d H:i:s')
         ]);
     }
 
     /**
-     * @return array{code: string, sourceId: null, sourceName: null, message: string}
+     * @return array<string, int>|null
      */
-    private function createCacheWarning(): array
+    private function decodePositions(?string $positions): ?array
     {
+        if ($positions === null || $positions === '') {
+            return null;
+        }
+
+        $decoded = json_decode($positions, true);
+        if (!is_array($decoded)) {
+            return null;
+        }
+
+        $result = [];
+        foreach ($decoded as $id => $position) {
+            if (!is_int($position) || $position < 0) {
+                continue;
+            }
+
+            $sourceId = (string) $id;
+            $result[$sourceId] = $position;
+        }
+
+        return $result;
+    }
+
+    private function createFilters(?string $levels): LogViewerFilters
+    {
+        $currentLevels = null;
+
+        if ($levels !== null) {
+            $currentLevels = explode(',', $levels);
+            $currentLevels = array_map(static function (string $level): string {
+                return mb_strtoupper($level);
+            }, $currentLevels);
+        }
+
+        return LogViewerFilters::fromQueryParams(
+            level: null,
+            channel: null,
+            search: null,
+            levels: $currentLevels
+        );
+    }
+
+    /**
+     * @return array{code: string, sourceId: string, sourceName: string, message: string}
+     */
+    private function createNotReadableWarning(LogViewerSource $source): array
+    {
+        $message = sprintf('The web server cannot read %s. Check the file owner and permissions.', $source->path);
+
         return [
-            'code' => self::WARNING_CACHE_NOT_WRITABLE,
-            'sourceId' => null,
-            'sourceName' => null,
-            'message' => 'Live watcher positions could not be saved: the log viewer cache is not writable.'
+            'code' => self::WARNING_SOURCE_NOT_READABLE,
+            'sourceId' => $source->id,
+            'sourceName' => $source->name,
+            'message' => $message
         ];
     }
 }

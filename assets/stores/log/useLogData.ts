@@ -8,6 +8,7 @@ import {
   fetchNewLogEntries,
   fetchGlobalSearch,
   type LiveWarning,
+  type LivePositions,
 } from '@/services/api'
 import { createDelayedWatcher } from './useDelayedLoading'
 import { useNotificationStore, type AppNotification } from '@/stores/useNotificationStore'
@@ -16,16 +17,16 @@ import { useI18n } from '@/i18n/useI18n'
 const LIVE_NOTIFICATION_GROUP = 'live'
 
 function liveWarningToNotification(warning: LiveWarning, t: ReturnType<typeof useI18n>['t']): AppNotification {
-  if (warning.code === 'cache_not_writable') {
+  const name = warning.sourceName || warning.sourceId || ''
+
+  if (warning.code === 'source_not_readable') {
     return {
-      id: 'live-cache',
+      id: 'live-source-' + (warning.sourceId ?? name),
       type: 'error',
-      title: t('liveCacheNotWritableTitle'),
-      message: t('liveCacheNotWritable'),
+      title: t('liveSourceNotReadableTitle', { name }),
+      message: warning.message,
     }
   }
-
-  const name = warning.sourceName || warning.sourceId || ''
 
   return {
     id: 'live-source-' + (warning.sourceId ?? name),
@@ -103,6 +104,7 @@ export function useLogData(options: LogDataOptions) {
   const notificationStore = useNotificationStore()
   const { t } = useI18n()
   const liveCalculatedAt = ref<string | null>(null)
+  let livePositions: LivePositions | null = null
   const dashboardTimelineFormat = ref<TimelineFormat>('day')
 
   const loadingRefs = {
@@ -373,7 +375,8 @@ export function useLogData(options: LogDataOptions) {
 
     loadingRefs.live.value = true
     try {
-      const result = await fetchNewLogEntries(liveSelectedLevels.value, source.liveIds)
+      const result = await fetchNewLogEntries(liveSelectedLevels.value, source.liveIds, livePositions)
+      livePositions = result.positions
       responseTime.value = result.duration
       liveCalculatedAt.value = result.calculatedAt
       if (result.entries.length > 0) {
